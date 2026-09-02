@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Dedicated script to run the Hopes & Sorrows web application.
+Dedicated script to run EchoPulse.
 """
 
 import sys
@@ -15,18 +15,18 @@ from hopes_sorrows.web.api.app import create_app
 
 def main():
     """Run the web application."""
-    print("🎭 Starting Hopes & Sorrows Web Application...")
-    
+    print("🎭 Starting EchoPulse...")
+
     config = get_config()
     config.ensure_directories()
-    
+
     app = create_app()
-    
+
     print("📊 Database connected")
-    print("🎤 Audio analysis ready") 
+    print("🎤 Audio analysis ready")
     print("🎨 Visualization engine loaded")
     print(f"🌐 Server running on http://{config.get('FLASK_HOST')}:{config.get('FLASK_PORT')}")
-    
+
     try:
         # Use socketio.run() instead of app.run() for Socket.IO support
         app.socketio.run(
@@ -42,4 +42,4 @@ def main():
         sys.exit(1)
 
 if __name__ == '__main__':
-    main() 
+    main()

@@ -3,6 +3,7 @@ from flask_socketio import SocketIO, emit
 import os
 import sys
 import tempfile
+import shutil
 import uuid
 from datetime import datetime
 import json
@@ -14,6 +15,7 @@ from ...analysis.sentiment.sa_LLM import analyze_sentiment as analyze_sentiment_
 from ...data.db_manager import DatabaseManager
 from ...data.models import AnalyzerType
 from ...analysis.audio.assembyai import analyze_audio
+from ...analysis.sentiment.local_analyzer import analyze_sentiment_local
 from ...core.config import get_config
 
 def convert_to_serializable(obj):
@@ -39,22 +41,22 @@ def create_app():
     web_dir = os.path.dirname(current_dir)  # Go up one level from api/ to web/
     template_dir = os.path.join(web_dir, 'templates')
     static_dir = os.path.join(web_dir, 'static')
-    
-    app = Flask(__name__, 
+
+    app = Flask(__name__,
                 template_folder=template_dir,
                 static_folder=static_dir)
     config = get_config()
-    
+
     app.config['SECRET_KEY'] = config.get('SECRET_KEY')
     socketio = SocketIO(app, cors_allowed_origins="*")
-    
+
     # Configure database
     db_manager = DatabaseManager(config.get_database_url())
-    
+
     # Store instances in app context
     app.db_manager = db_manager
     app.socketio = socketio
-    
+
     @app.route('/')
     def landing():
         """Landing page introducing the project."""
@@ -75,6 +77,66 @@ def create_app():
         """Main application page route"""
         return render_template('app.html')
 
+    @app.route('/api/status')
+    def api_status():
+        """Report which analysis modes are ready without exposing secrets."""
+        assembly_key = config.get('ASSEMBLYAI_API_KEY')
+        openai_key = config.get('OPENAI_API_KEY')
+        return jsonify({
+            'status': 'ok',
+            'local_demo': True,
+            'voice_analysis': bool(assembly_key and assembly_key != 'your_assemblyai_api_key_here'),
+            'transformer_model': config.get('ENABLE_TRANSFORMER_MODEL'),
+            'llm_analysis': bool(
+                config.get('ENABLE_LLM')
+                and openai_key
+                and openai_key != 'your_openai_api_key_here'
+            ),
+        })
+
+    @app.route('/api/analyze_text', methods=['POST'])
+    def analyze_text():
+        """Analyze a typed reflection locally and persist it for visualization."""
+        payload = request.get_json(silent=True) or {}
+        text = str(payload.get('text', '')).strip()
+        if len(text) < 3:
+            return jsonify({'success': False, 'error': 'Please enter at least 3 characters.'}), 400
+        if len(text) > 2000:
+            return jsonify({'success': False, 'error': 'Please keep the reflection under 2,000 characters.'}), 400
+
+        session = db_manager.create_recording_session()
+        speaker = db_manager.get_or_create_speaker(session.id, 'TEXT')
+        transcription = db_manager.add_transcription(speaker.id, text)
+        result = analyze_sentiment_local(text, speaker.id)
+        db_manager.add_sentiment_analysis(
+            transcription_id=transcription.id,
+            analyzer_type=AnalyzerType.LOCAL,
+            label=result['label'],
+            category=result['category'],
+            score=result['score'],
+            confidence=result['confidence'],
+            explanation=result['explanation'],
+        )
+        db_manager.update_recording_session_stats(session.id)
+
+        blob = {
+            'id': f"blob_{transcription.id}",
+            'speaker_id': speaker.id,
+            'speaker_name': speaker.display_name,
+            'global_sequence': speaker.global_sequence,
+            'text': text,
+            'category': result['category'],
+            'score': result['score'],
+            'confidence': result['confidence'],
+            'intensity': result['intensity'],
+            'label': result['label'],
+            'explanation': result['explanation'],
+            'created_at': transcription.created_at.isoformat(),
+            'has_llm': False,
+            'analysis_source': 'local',
+        }
+        return jsonify({'success': True, 'blobs': [blob], 'mode': 'local_demo'})
+
     @app.route('/debug')
     def debug():
         """Debug page for testing GLSL visualization"""
@@ -92,27 +154,27 @@ def create_app():
             # Get all transcriptions with their sentiment analyses
             transcriptions = db_manager.get_all_transcriptions()
             blobs_data = []
-            
+
             print(f"DEBUG: Found {len(transcriptions)} transcriptions")
-            
+
             for transcription in transcriptions:
                 # Get the most recent transformer analysis for this transcription
                 transformer_analysis = None
                 llm_analysis = None
-                
+
                 # Debug: show all analyses for this transcription
                 print(f"DEBUG: Transcription {transcription.id} has {len(transcription.sentiment_analyses)} analyses")
-                
+
                 for analysis in transcription.sentiment_analyses:
                     print(f"DEBUG: - Analysis {analysis.id}: {analysis.analyzer_type.value} -> {analysis.category}")
-                    if analysis.analyzer_type in [AnalyzerType.TRANSFORMER, AnalyzerType.COMBINED]:
+                    if analysis.analyzer_type in [AnalyzerType.TRANSFORMER, AnalyzerType.COMBINED, AnalyzerType.LOCAL]:
                         transformer_analysis = analysis
                     elif analysis.analyzer_type == AnalyzerType.LLM:
                         llm_analysis = analysis
-                
+
                 # Prefer transformer analysis, but fall back to LLM if transformer is missing
                 primary_analysis = transformer_analysis or llm_analysis
-                
+
                 if primary_analysis:
                     try:
                         blob_data = {
@@ -125,11 +187,12 @@ def create_app():
                             'score': convert_to_serializable(primary_analysis.score),
                             'confidence': convert_to_serializable(primary_analysis.confidence),
                             'intensity': convert_to_serializable(abs(primary_analysis.score)),
+                            'duration': convert_to_serializable(transcription.duration),
                             'label': primary_analysis.label,
                             'explanation': primary_analysis.explanation,
                             'created_at': transcription.created_at.isoformat() if transcription.created_at else None,
                             'has_llm': llm_analysis is not None,
-                            'analysis_source': 'transformer' if transformer_analysis else 'llm'
+                            'analysis_source': primary_analysis.analyzer_type.value
                         }
                         blobs_data.append(blob_data)
                         print(f"DEBUG: Created blob {blob_data['id']} with category {blob_data['category']}")
@@ -137,22 +200,22 @@ def create_app():
                         print(f"DEBUG: Error creating blob for transcription {transcription.id}: {e}")
                 else:
                     print(f"DEBUG: Transcription {transcription.id} has no sentiment analysis - skipping")
-            
+
             print(f"DEBUG: Created {len(blobs_data)} blobs total")
-            
+
             # Debug: count by category
             category_counts = {}
             for blob in blobs_data:
                 category = blob['category']
                 category_counts[category] = category_counts.get(category, 0) + 1
             print(f"DEBUG: Category distribution: {category_counts}")
-            
+
             return jsonify({
                 'success': True,
                 'blobs': blobs_data,
                 'total_count': len(blobs_data)
             })
-            
+
         except Exception as e:
             print(f"DEBUG: Exception in get_all_blobs: {e}")
             return jsonify({
@@ -166,28 +229,41 @@ def create_app():
         # Import datetime at the top to avoid issues
         from datetime import datetime, timedelta
         import time
-        
+
+        temp_dir = None
         try:
             print("🎤 Starting audio upload processing...")
             print(f"🔍 Request files: {list(request.files.keys())}")
             print(f"🔍 Request form: {dict(request.form)}")
-            
+
             # Check for audio file - frontend sends 'audio', not 'audio_file'
             if 'audio' not in request.files:
                 print("❌ No audio file in request")
                 return jsonify({'success': False, 'error': 'No audio file provided'}), 400
-            
+
+            assembly_key = config.get('ASSEMBLYAI_API_KEY')
+            if not assembly_key or assembly_key == 'your_assemblyai_api_key_here':
+                return jsonify({
+                    'success': False,
+                    'status': 'configuration_error',
+                    'error': 'Voice transcription is not configured yet. Use the text demo or add ASSEMBLYAI_API_KEY to .env.'
+                }), 503
+
+            if request.content_length and request.content_length > config.get('MAX_UPLOAD_BYTES'):
+                return jsonify({'success': False, 'error': 'Audio upload is too large.'}), 413
+
             audio_file = request.files['audio']
             session_id = request.form.get('session_id', str(uuid.uuid4()))
             print(f"📄 Processing audio file: {audio_file.filename}, session: {session_id}")
-            
+
             # Save the audio file temporarily
-            temp_dir = tempfile.mkdtemp()
-            temp_filename = f"recording_{session_id}.wav"
+            temp_dir = tempfile.mkdtemp(prefix='echopulse-')
+            extension = '.webm' if audio_file.mimetype in {'audio/webm', 'video/webm'} else '.wav'
+            temp_filename = f"recording_{session_id}{extension}"
             temp_filepath = os.path.join(temp_dir, temp_filename)
             audio_file.save(temp_filepath)
             print(f"💾 Audio saved to: {temp_filepath}")
-            
+
             # Process the audio with sentiment analysis
             print("🔄 Starting audio analysis...")
             try:
@@ -202,29 +278,22 @@ def create_app():
                     'error': f'Audio analysis failed: {str(analysis_error)}',
                     'status': 'analysis_error'
                 }), 500
-            
-            # Clean up the temporary audio file
-            try:
-                os.remove(temp_filepath)
-                os.rmdir(temp_dir)
-            except:
-                pass  # Don't fail if cleanup fails
-            
+
             if analysis_result['status'] == 'success':
                 print(f"🎉 Analysis successful! Processing {len(analysis_result['utterances'])} utterances")
-                
+
                 # FIXED: Create blobs directly from the analysis_result utterances to avoid duplicates
                 # This ensures we only process NEW transcriptions from this specific recording
                 new_blobs = []
                 utterances = analysis_result.get('utterances', [])
-                
+
                 print(f"🔍 Creating blobs from {len(utterances)} utterances in analysis result")
-                
+
                 for utterance_data in utterances:
                     try:
                         # Extract data from the utterance result (created by analyze_audio)
                         combined_sentiment = utterance_data.get('combined_sentiment')
-                        
+
                         if combined_sentiment:
                             blob_data = {
                                 'id': f"blob_{uuid.uuid4()}",  # Generate unique ID for this blob
@@ -250,15 +319,15 @@ def create_app():
                     except Exception as blob_creation_error:
                         print(f"💥 Error creating blob from utterance: {blob_creation_error}")
                         continue
-                
+
                 print(f"📡 TEMPORARILY DISABLED WebSocket emission to test duplicate issue")
-                
+
                 # TEMPORARILY DISABLED: Emit the new blobs to all OTHER connected clients via WebSocket
                 # The sender will receive the blobs via the HTTP response
                 # TODO: Re-enable this after fixing the duplicate issue
                 # for blob_data in new_blobs:
                 #     socketio.emit('blob_added', blob_data, broadcast=True)
-                
+
                 print("🎉 Upload processing complete - returning success response")
                 return jsonify({
                     'success': True,
@@ -281,19 +350,19 @@ def create_app():
                     'status': analysis_result['status'],
                     'suggestions': analysis_result.get('suggestions', [])
                 }), 400
-                
+
         except Exception as e:
             print(f"💥 Exception in upload_audio: {e}")
             print(f"💥 Exception type: {type(e).__name__}")
             import traceback
             error_traceback = traceback.format_exc()
             print(f"💥 Full traceback:\n{error_traceback}")
-            
+
             # Force flush output
             import sys
             sys.stdout.flush()
             sys.stderr.flush()
-            
+
             # Log to file as well
             try:
                 with open('upload_error.log', 'a') as f:
@@ -304,12 +373,15 @@ def create_app():
                     f.write("=" * 50 + "\n")
             except:
                 pass
-            
+
             return jsonify({
                 'success': False,
                 'error': str(e),
                 'error_type': type(e).__name__
             }), 500
+        finally:
+            if temp_dir:
+                shutil.rmtree(temp_dir, ignore_errors=True)
 
     @app.route('/api/clear_visualization')
     def clear_visualization():
@@ -317,12 +389,12 @@ def create_app():
         try:
             # Emit the event that the frontend expects
             socketio.emit('visualization_cleared')
-            
+
             return jsonify({
                 'success': True,
                 'message': 'Visualization cleared (database preserved)'
             })
-            
+
         except Exception as e:
             return jsonify({
                 'success': False,
@@ -333,7 +405,7 @@ def create_app():
     def handle_connect():
         """Handle client connection."""
         print('Client connected')
-        emit('connected', {'message': 'Connected to Hopes & Sorrows'})
+        emit('connected', {'message': 'Connected to EchoPulse'})
 
     @socketio.on('disconnect')
     def handle_disconnect():
@@ -352,7 +424,7 @@ def create_app():
         try:
             import os
             from ...analysis.sentiment.sa_LLM import analyze_sentiment as analyze_sentiment_llm
-            
+
             # Check if API key is configured
             openai_key = os.getenv("OPENAI_API_KEY")
             if not openai_key or openai_key == "your_openai_api_key_here":
@@ -361,7 +433,7 @@ def create_app():
                     'status': 'not_configured',
                     'message': 'OpenAI API key not configured'
                 })
-            
+
             # Test with a simple analysis
             try:
                 test_result = analyze_sentiment_llm("Hello", verbose=False)
@@ -381,13 +453,13 @@ def create_app():
                 else:
                     status = 'error'
                     message = f'LLM test failed: {error_msg}'
-                
+
                 return jsonify({
                     'available': False,
                     'status': status,
                     'message': message
                 })
-                
+
         except Exception as e:
             return jsonify({
                 'available': False,
@@ -401,21 +473,21 @@ def create_app():
         try:
             data = request.get_json()
             transcription_ids = data.get('transcription_ids', [])
-            
+
             if not transcription_ids:
                 return jsonify({'error': 'No transcription IDs provided'}), 400
-            
+
             # Check if LLM is available
             import os
             openai_key = os.getenv("OPENAI_API_KEY")
             if not openai_key or openai_key == "your_openai_api_key_here":
                 return jsonify({'error': 'LLM not configured'}), 400
-            
+
             from ...analysis.sentiment.combined_analyzer import analyze_sentiment_combined
-            
+
             results = []
             updated_count = 0
-            
+
             for transcription_id in transcription_ids:
                 try:
                     # Get the transcription
@@ -427,16 +499,16 @@ def create_app():
                             'message': 'Transcription not found'
                         })
                         continue
-                    
+
                     # Perform combined analysis with LLM
                     combined_result = analyze_sentiment_combined(
-                        transcription.text, 
-                        transcription.speaker_id, 
-                        None, 
-                        use_llm=True, 
+                        transcription.text,
+                        transcription.speaker_id,
+                        None,
+                        use_llm=True,
                         verbose=False
                     )
-                    
+
                     # Check if LLM was actually used
                     if not combined_result.get('has_llm', False):
                         results.append({
@@ -445,13 +517,13 @@ def create_app():
                             'message': 'LLM analysis failed, using transformer only'
                         })
                         continue
-                    
+
                     # Determine analyzer type
                     if combined_result.get('analysis_source') not in ['transformer_only', 'fallback']:
                         analyzer_type = AnalyzerType.COMBINED
                     else:
                         analyzer_type = AnalyzerType.TRANSFORMER
-                    
+
                     # Update or create new analysis
                     # Check if we already have a COMBINED analysis
                     existing_combined = None
@@ -459,7 +531,7 @@ def create_app():
                         if analysis.analyzer_type == AnalyzerType.COMBINED:
                             existing_combined = analysis
                             break
-                    
+
                     if existing_combined:
                         # Update existing combined analysis
                         existing_combined.label = combined_result['label']
@@ -479,7 +551,7 @@ def create_app():
                             confidence=combined_result['confidence'],
                             explanation=combined_result.get('explanation', 'Combined transformer + LLM analysis')
                         )
-                    
+
                     updated_count += 1
                     results.append({
                         'transcription_id': transcription_id,
@@ -488,21 +560,21 @@ def create_app():
                         'confidence': combined_result['confidence'],
                         'analysis_source': combined_result.get('analysis_source', 'unknown')
                     })
-                    
+
                 except Exception as e:
                     results.append({
                         'transcription_id': transcription_id,
                         'status': 'error',
                         'message': str(e)
                     })
-            
+
             return jsonify({
                 'success': True,
                 'updated_count': updated_count,
                 'total_requested': len(transcription_ids),
                 'results': results
             })
-            
+
         except Exception as e:
             return jsonify({'error': str(e)}), 500
 
@@ -512,17 +584,17 @@ if __name__ == '__main__':
     app = create_app()
     config = get_config()
     config.ensure_directories()
-    
-    print("🎭 Starting Hopes & Sorrows Web Application...")
+
+    print("🎭 Starting EchoPulse...")
     print("📊 Database connected")
     print("🎤 Audio analysis ready")
     print("🎨 Visualization engine loaded")
     print(f"🌐 Server running on http://{config.get('FLASK_HOST')}:{config.get('FLASK_PORT')}")
-    
+
     # Run with SocketIO support
     app.socketio.run(
-        app, 
-        debug=config.get('FLASK_ENV') == 'development', 
-        host=config.get('FLASK_HOST'), 
+        app,
+        debug=config.get('FLASK_ENV') == 'development',
+        host=config.get('FLASK_HOST'),
         port=config.get('FLASK_PORT')
     )

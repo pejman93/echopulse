@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>About - Hopes & Sorrows</title>
+    <title>About - EchoPulse</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
+
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
     <link rel="icon" type="image/png" sizes="512x512" href="{{ url_for('static', filename='galaxy.png') }}">
@@ -21,7 +21,7 @@
     <nav class="nav-bar">
         <div class="nav-container">
             <a href="/" class="nav-logo">
-                <span class="logo-text">Hopes & Sorrows</span>
+                <span class="logo-text">EchoPulse</span>
             </a>
             <div class="nav-links">
                 <a href="/" class="nav-link">Home</a>
@@ -35,7 +35,7 @@
     <!-- Hero Section -->
     <section class="info-hero">
         <div class="container">
-            <h1 class="page-title">Understanding Hopes & Sorrows</h1>
+            <h1 class="page-title">Understanding EchoPulse</h1>
             <p class="page-subtitle">
                 Where artificial intelligence meets the depths of human emotion, creating a living visualization of our shared experiences
             </p>
@@ -58,7 +58,7 @@
     <!-- Main Content -->
     <main class="info-content">
         <div class="container">
-            
+
             <!-- Purpose and Vision -->
             <section id="purpose" class="content-section">
                 <div class="section-header">
@@ -67,7 +67,7 @@
                 </div>
                 <div class="content-text">
                     <p class="lead">
-                        <strong>Hopes & Sorrows</strong> is a profound exploration of human emotional interconnectedness. Through advanced AI analysis of voice recordings, we transform personal expressions into living visualizations that demonstrate how individual emotions contribute to our collective human experience.
+                        <strong>EchoPulse</strong> is an educational exploration of emotional language. It turns spoken or written reflections into living visualizations that show how individual expressions can contribute to a shared emotional landscape.
                     </p>
                     <div class="highlight-box hope">
                         <h4>Every emotion, no matter how small, carries weight in our shared human experience</h4>
@@ -89,12 +89,12 @@
                     <p>
                         Our sophisticated AI system goes far beyond simple positive or negative classification. It understands the nuanced complexity of human emotion—the hope tinged with uncertainty, the sorrow mixed with acceptance, and the transformative moments that define our growth.
                     </p>
-                    
+
                     <h3>Multi-Dimensional Emotional Understanding</h3>
                     <p>
                         Each voice recording is analyzed across multiple dimensions: <strong>emotional polarity</strong> (the spectrum from sorrow to hope), <strong>intensity</strong> (how strongly the emotion is felt), <strong>confidence</strong> (the AI's certainty in its analysis), and <strong>categorical classification</strong> (the type of emotional expression).
                     </p>
-                    
+
                     <div class="tech-grid">
                         <div class="tech-card">
                             <div class="tech-icon">🎭</div>
@@ -127,7 +127,7 @@
                     <div class="message-content">
                         <h3>Why Every Voice Matters</h3>
                         <p>
-                            In our increasingly digital world, <strong>genuine human connection often feels lost</strong>. Hopes & Sorrows makes the invisible bonds between us visible. When your emotional expression joins the landscape, you witness how your feelings matter and influence others.
+                            In our increasingly digital world, <strong>genuine human connection often feels lost</strong>. EchoPulse makes those invisible connections visible. When your reflection joins the landscape, it becomes part of a collective visual story.
                         </p>
                         <p>
                             This isn't just visualization—it's validation of your emotional experience. By seeing how your emotions interact with others, you understand that your feelings are part of a larger human story. Your hope can lift others, your sorrow can comfort those who struggle, and your transformation can inspire change.
@@ -256,7 +256,7 @@
                         </div>
                         <p>Expressions of optimism, dreams, and positive expectations. These emotions naturally rise in the visualization, drawn upward by their inherent lightness, seeking connection with other uplifting feelings and creating networks of encouragement.</p>
                     </div>
-                    
+
                     <div class="category-detail sorrow">
                         <div class="category-header">
                             <div class="category-icon sorrow-icon"></div>
@@ -264,7 +264,7 @@
                         </div>
                         <p>Expressions of sadness, loss, and melancholy that find solace in deeper spaces. These emotions cluster together, creating communities of understanding where people realize they're not alone in their struggles.</p>
                     </div>
-                    
+
                     <div class="category-detail transformative">
                         <div class="category-header">
                             <div class="category-icon transformative-icon"></div>
@@ -272,7 +272,7 @@
                         </div>
                         <p>Emotions of growth, change, and breakthrough moments. These display dynamic movement patterns, often serving as bridges between different emotional states and catalyzing evolution in their surroundings.</p>
                     </div>
-                    
+
                     <div class="category-detail ambivalent">
                         <div class="category-header">
                             <div class="category-icon ambivalent-icon"></div>
@@ -280,7 +280,7 @@
                         </div>
                         <p>Complex feelings of internal conflict and mixed emotions. These display intricate movement patterns that reflect the multifaceted nature of human experience and the reality that we often feel multiple things simultaneously.</p>
                     </div>
-                    
+
                     <div class="category-detail reflective">
                         <div class="category-header">
                             <div class="category-icon reflective-icon"></div>
@@ -311,7 +311,7 @@
     <footer class="footer">
         <div class="container">
             <div class="footer-content">
-                <p>&copy; 2025 Hopes & Sorrows. A space for shared human experience.</p>
+                <p>&copy; 2026 EchoPulse. An educational emotional-visualization project.</p>
                 <div class="footer-links">
                     <a href="https://github.com/Pyr-0/Hopes-Sorrows_AI" target="_blank" rel="noopener noreferrer" class="footer-link">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
@@ -335,22 +335,22 @@
         document.addEventListener('DOMContentLoaded', function() {
             const navLinks = document.querySelectorAll('.nav-link-info');
             const sections = document.querySelectorAll('.content-section[id]');
-            
+
             // Intersection Observer for active section highlighting
             const observerOptions = {
                 root: null,
                 rootMargin: '-120px 0px -50% 0px', // Account for sticky nav
                 threshold: 0.1
             };
-            
+
             const observer = new IntersectionObserver((entries) => {
                 entries.forEach(entry => {
                     if (entry.isIntersecting) {
                         const activeId = entry.target.getAttribute('id');
-                        
+
                         // Remove active class from all nav links
                         navLinks.forEach(link => link.classList.remove('active'));
-                        
+
                         // Add active class to current section's nav link
                         const activeLink = document.querySelector(`a[href="#${activeId}"]`);
                         if (activeLink) {
@@ -359,24 +359,24 @@
                     }
                 });
             }, observerOptions);
-            
+
             // Observe all sections
             sections.forEach(section => {
                 observer.observe(section);
             });
-            
+
             // Smooth scroll for navigation links
             navLinks.forEach(link => {
                 link.addEventListener('click', function(e) {
                     e.preventDefault();
                     const targetId = this.getAttribute('href').substring(1);
                     const targetSection = document.getElementById(targetId);
-                    
+
                     if (targetSection) {
                         const headerOffset = 120; // Account for sticky nav
                         const elementPosition = targetSection.getBoundingClientRect().top;
                         const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
-                        
+
                         window.scrollTo({
                             top: offsetPosition,
                             behavior: 'smooth'
@@ -387,4 +387,4 @@
         });
     </script>
 </body>
-</html> 
+</html>

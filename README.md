@@ -1,186 +1,138 @@
-# 🔊 EchoPulse – Real-Time Voice Sentiment & Emotion Visualizer
+# EchoPulse
 
-**EchoPulse** is a creative, AI-powered web application that listens to your voice and transforms it into dynamic emotional visualizations. Speak naturally, and EchoPulse will detect emotions, analyze sentiment, and render vibrant emotion particles that move with physics-based behavior — right in your browser.
+EchoPulse turns a spoken or written reflection into an animated emotional
+landscape. Each analyzed passage becomes a colored, moving “blob” representing
+one of five categories: hope, sorrow, transformation, mixed feelings, or
+reflection.
 
----
+The project began as **Hopes & Sorrows**, which is why that older name still
+appears in some Python package names and page copy.
 
-## 🎯 Key Features
+## What the application does
 
-- 🎤 **Voice Recording**: Record up to 44 seconds of voice input directly in the browser  
-- 🧠 **AI-Powered Sentiment Analysis**: Uses advanced transformer models and LLMs for emotion detection  
-- 🎨 **Live Visualization**: Emotional blobs interact, float, and respond to emotional tone  
-- 📊 **Emotion Categories**: Uplifted, Downcast, Breakthrough, Mixed State, and Introspective  
-- 👥 **Speaker Detection**: Tracks multiple speakers using AssemblyAI’s diarization  
-- 📈 **Analytics Dashboard**: Review past sessions and emotional trends  
-- 🌐 **No Setup Needed**: Web-based UI, just run the app and start analyzing  
-- 💾 **Data Storage**: All sessions saved in a local SQLite database  
+1. A visitor records a short voice message in the browser, or types a reflection
+   in the no-key demo.
+2. Voice recordings are sent to AssemblyAI, which converts speech to text and
+   can separate speakers.
+3. Python analyzes the resulting text and chooses an emotion category, score,
+   intensity, and confidence.
+4. SQLite stores the transcript and result.
+5. JavaScript asks the Python API for those results and draws animated blobs in
+   the browser.
+6. The statistics page summarizes all stored reflections.
 
----
+The emotion categories are creative interpretations, not medical or
+psychological diagnoses.
 
-## 🔬 Emotion & Sentiment Modeling
+## Python-friendly architecture
 
-### Emotion Categories
+| Part | Role | Python analogy |
+| --- | --- | --- |
+| Flask | Serves pages and JSON API endpoints | A small Python web server |
+| HTML templates | Define page structure | Formatted strings used to build pages |
+| CSS | Controls layout, colors, and typography | A visual configuration layer |
+| JavaScript | Records audio and animates blobs in the browser | Python code that runs on the visitor’s computer |
+| AssemblyAI | Converts uploaded voice audio to text | An external Python API call |
+| Local analyzer | Always-available linguistic emotion classifier | A deterministic Python function |
+| Transformers | Optional downloaded ML sentiment model | A large local Python ML dependency |
+| OpenAI | Optional contextual analysis enhancement | A second external API call |
+| SQLAlchemy + SQLite | Stores sessions, speakers, transcripts, and results | Python objects backed by a local database file |
+| Socket.IO | Sends live updates to open browsers | Events instead of repeated polling |
 
-| Category        | Description                                  |
-|----------------|----------------------------------------------|
-| 💚 Uplifted     | Joy, hope, excitement, gratitude             |
-| 💙 Downcast     | Sadness, grief, fatigue, loneliness          |
-| 🟡 Breakthrough | Anger, courage, growth moments               |
-| 🟠 Mixed State  | Complex, layered emotional tones             |
-| ⚪ Introspective| Calm, thoughtful, reflective feelings        |
+## Analysis modes
 
-### Emotion Scores
+- **Local demo — ready by default.** Type a reflection on `/app`; no API keys or
+  network AI calls are required. Supported browsers can also transcribe a short
+  voice reflection through their built-in speech-recognition service.
+- **Voice mode — requires AssemblyAI.** Add `ASSEMBLYAI_API_KEY` to `.env`.
+- **Transformer enhancement — optional.** Set `ENABLE_TRANSFORMER_MODEL=true`.
+  The first analysis downloads a large Hugging Face model.
+- **OpenAI enhancement — optional.** Add `OPENAI_API_KEY` and set
+  `ENABLE_LLM=true`.
 
-- **Sentiment Score**: from -1.0 (sorrow) to +1.0 (hope)  
-- **Intensity**: How strong the emotion is (0.0 to 1.0)  
-- **Confidence**: How sure the model is (0.0 to 1.0)  
+## Run locally
 
----
-
-## 🧠 Blob Physics & Social Dynamics
-
-Emotion blobs interact using physics-based rules:
-
-- 🌊 **Floating Movement**: Emotions float based on energy  
-- ⚖️ **Gravity Effects**: Sorrow blobs sink, hope blobs rise  
-- 🤝 **Social Forces**: Attraction or repulsion based on emotion type  
-- 💥 **Collision Physics**: Elastic blob-to-blob interactions  
-- 🎯 **Mouse Nudges**: Click to shift blobs gently  
-- 🛡️ **Edge Reactions**: Blobs respond to walls and corners  
-
----
-
-## 🚀 Getting Started
-
-### 🔧 Prerequisites
-
-- Python 3.8+
-- AssemblyAI API key (free account)
-- OpenAI API key (optional, for deeper analysis)
-- Any modern browser with microphone permissions
-
----
-
-### 🔁 Install & Setup
+Requirements: Python 3.11–3.14 and a modern browser.
 
 ```bash
-git clone https://github.com/your_username/echopulse.git
+git clone https://github.com/pejman93/echopulse.git
 cd echopulse
-```
-
-```bash
-# Install Python dependencies
-pip install -r requirements.txt
-
-# Copy and configure your .env file
+make install
 cp env.template .env
-# Edit .env with your API keys
-
-# Initialize local database
-python scripts/setup_db.py
+make setup-db
+make run-web
 ```
 
----
+Open <http://127.0.0.1:8080>. The local text demo works even if the API-key
+placeholders in `.env` have not been replaced.
 
-### 🚦 Run the App
+You can also run the commands directly:
 
 ```bash
-# Start the app
-python main.py web
-
-# Then visit:
-http://localhost:8080
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python scripts/setup_db.py
+.venv/bin/python scripts/run_web.py
 ```
 
----
-
-### 🧪 Test & Debug
+## Test
 
 ```bash
-# Run CLI sentiment tester
-python main.py cli
-
-# Analyze audio from file
-python scripts/analyze_audio.py --file recordings/sample.wav
+make test
 ```
 
----
+The tests cover the emotion classifier, main pages, status API, text validation,
+database persistence, and the no-key demo flow. Network services are excluded
+from the default test suite so tests remain repeatable.
 
-## 🔑 .env Variables
+## Configuration
 
-Create a `.env` file like this:
+Copy `env.template` to `.env`. Never commit `.env`; it may contain private keys.
 
-```env
-ASSEMBLYAI_API_KEY=your_assemblyai_key
-OPENAI_API_KEY=your_openai_key
-DATABASE_URL=sqlite:///data/databases/sentiment_analysis.db
-FLASK_ENV=development
-FLASK_HOST=0.0.0.0
-FLASK_PORT=8080
-SECRET_KEY=echopulse-secret-key
+Important settings:
+
+- `ASSEMBLYAI_API_KEY`: required only for voice transcription
+- `OPENAI_API_KEY`: required only for optional OpenAI analysis
+- `ENABLE_TRANSFORMER_MODEL`: `false` by default for fast startup
+- `ENABLE_LLM`: `false` by default
+- `DATABASE_URL`: SQLite database location
+- `SECRET_KEY`: replace with a random value before public deployment
+
+## Important source locations
+
+```text
+src/hopes_sorrows/
+├── analysis/                # Audio transcription and emotion analysis
+├── core/config.py           # Environment and path configuration
+├── data/                    # SQLAlchemy database models and operations
+└── web/
+    ├── api/app.py           # Flask pages and API routes
+    ├── templates/           # HTML pages
+    └── static/              # CSS, JavaScript, and images
+tests/                       # Repeatable automated tests
+scripts/                     # Setup and local run commands
 ```
 
----
+## Deployment notes
 
-## 📁 Project Structure
+The production entry point is `wsgi:app`. A conventional Gunicorn command is:
 
-```
-echopulse/
-├── src/
-│   └── hopes_sorrows/
-│       ├── analysis/
-│       ├── audio/
-│       ├── web/
-│       ├── core/
-│       └── data/
-├── scripts/
-├── data/
-│   └── databases/
-│   └── recordings/
-├── main.py
-├── README.md
-├── requirements.txt
+```bash
+gunicorn --worker-class gthread --threads 8 --bind 0.0.0.0:$PORT wsgi:app
 ```
 
----
+A public deployment needs:
 
-## 🌐 Technologies Used
+1. HTTPS, because browsers require a secure page for microphone access.
+2. Persistent storage for SQLite, or a managed database replacement.
+3. `SECRET_KEY` and any API keys configured as host-managed secrets.
+4. Upload-size and request-timeout settings suitable for audio processing.
+5. A privacy notice explaining that voice recordings are sent to AssemblyAI.
+   Browser speech recognition may also use the browser vendor's speech service.
 
-- **Flask + Flask-SocketIO** – Web framework + real-time support  
-- **AssemblyAI** – Speech-to-text + speaker diarization  
-- **HuggingFace Transformers** – Sentiment modeling  
-- **OpenAI GPT** – Optional: contextual explanation  
-- **p5.js + Canvas** – Blob visualization  
-- **Anime.js** – Smooth animation  
-- **SQLite + SQLAlchemy** – Local DB storage  
-- **Vanilla JavaScript** – Frontend logic  
+Do not describe EchoPulse as a clinical diagnostic system. It is an educational
+and artistic sentiment-visualization project.
 
----
+## License
 
-## 🛠️ Development Tips
-
-- Frontend files: `src/hopes_sorrows/web/`  
-- API endpoints: `src/hopes_sorrows/web/api/`  
-- Sentiment logic: `src/hopes_sorrows/analysis/`  
-- CLI tools: `scripts/`  
-- Database schema: auto-created with `setup_db.py`  
-
----
-
-## 📄 License
-
-This project is licensed under the MIT License.
-
----
-
-## 🙏 Credits
-
-- AssemblyAI  
-- HuggingFace  
-- OpenAI  
-- Anime.js + p5.js  
-- Flask Community  
-
----
-
-**Speak. Feel. See Your Emotions Come Alive.** 🎭✨
+MIT — see `LICENSE`.

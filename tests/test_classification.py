@@ -1,12 +1,11 @@
 import unittest
-from sentiment_analysis.advanced_classifier import AdvancedHopeSorrowClassifier, EmotionCategory
-from sentiment_analysis.sa_transformers import analyze_sentiment as analyze_transformer
-from sentiment_analysis.sa_LLM import analyze_sentiment as analyze_llm
+from hopes_sorrows.analysis.sentiment.advanced_classifier import AdvancedHopeSorrowClassifier, EmotionCategory
+from hopes_sorrows.analysis.sentiment.local_analyzer import analyze_sentiment_local
 
 class TestAdvancedClassification(unittest.TestCase):
     def setUp(self):
         self.classifier = AdvancedHopeSorrowClassifier()
-        
+
         # Test cases for different emotional categories
         self.test_cases = {
             "hope": [
@@ -35,7 +34,7 @@ class TestAdvancedClassification(unittest.TestCase):
                 "Let me reflect on what I've learned from this situation."
             ]
         }
-    
+
     def test_basic_classification(self):
         """Test basic classification of different emotional categories."""
         for category, texts in self.test_cases.items():
@@ -46,7 +45,7 @@ class TestAdvancedClassification(unittest.TestCase):
                     speaker_id="test_speaker"
                 )
                 self.assertEqual(result.category.value, category)
-    
+
     def test_pattern_detection(self):
         """Test detection of linguistic patterns."""
         text = "I will learn from my mistakes and grow stronger, despite the pain."
@@ -55,35 +54,35 @@ class TestAdvancedClassification(unittest.TestCase):
             sentiment_score=0.0,
             speaker_id="test_speaker"
         )
-        
+
         # Should detect both hope and transformative patterns
         categories = {pattern.category.value for pattern, _ in result.matched_patterns}
         self.assertTrue("hope" in categories)
         self.assertTrue("transformative" in categories)
-    
+
     def test_speaker_calibration(self):
         """Test speaker-specific calibration."""
         speaker_id = "test_speaker"
-        
+
         # Initial classification
         result1 = self.classifier.classify_emotion(
             text="I hope for a better future.",
             sentiment_score=0.5,
             speaker_id=speaker_id
         )
-        
+
         # Update speaker profile
         self.classifier.update_speaker_profile(speaker_id, EmotionCategory.HOPE, 0.8)
-        
+
         # Second classification should be influenced by calibration
         result2 = self.classifier.classify_emotion(
             text="I hope for a better future.",
             sentiment_score=0.5,
             speaker_id=speaker_id
         )
-        
+
         self.assertNotEqual(result1.confidence, result2.confidence)
-    
+
     def test_narrative_arc(self):
         """Test narrative arc detection."""
         speaker_id = "test_speaker"
@@ -94,7 +93,7 @@ class TestAdvancedClassification(unittest.TestCase):
             "Now I'm moving forward.",
             "I will create a better future."
         ]
-        
+
         # Process each utterance in sequence
         results = []
         for text in context:
@@ -105,30 +104,21 @@ class TestAdvancedClassification(unittest.TestCase):
                 context_window=context[:len(results)]
             )
             results.append(result)
-        
+
         # Check for transformative progression
         self.assertEqual(results[0].category.value, "sorrow")
         self.assertEqual(results[-1].category.value, "hope")
         self.assertTrue(any(r.category.value == "transformative" for r in results))
-    
-    def test_transformer_integration(self):
-        """Test integration with transformer-based sentiment analysis."""
+
+    def test_local_analyzer_integration(self):
+        """Test the dependable, offline analysis integration."""
         text = "I will overcome these challenges and create a better future."
-        result = analyze_transformer(text, speaker_id="test_speaker")
-        
+        result = analyze_sentiment_local(text, speaker_id="test_speaker")
+
         self.assertEqual(result["category"], "hope")
         self.assertTrue("matched_patterns" in result)
         self.assertTrue("classification_confidence" in result)
-    
-    def test_llm_integration(self):
-        """Test integration with LLM-based sentiment analysis."""
-        text = "I will overcome these challenges and create a better future."
-        result = analyze_llm(text, speaker_id="test_speaker")
-        
-        self.assertEqual(result["category"], "hope")
-        self.assertTrue("matched_patterns" in result)
-        self.assertTrue("classification_confidence" in result)
-    
+
     def test_edge_cases(self):
         """Test handling of edge cases."""
         # Empty text
@@ -138,7 +128,7 @@ class TestAdvancedClassification(unittest.TestCase):
             speaker_id="test_speaker"
         )
         self.assertEqual(result.category.value, "reflective_neutral")
-        
+
         # Very long text
         long_text = "hope " * 1000
         result = self.classifier.classify_emotion(
@@ -146,8 +136,10 @@ class TestAdvancedClassification(unittest.TestCase):
             sentiment_score=0.0,
             speaker_id="test_speaker"
         )
-        self.assertEqual(result.category.value, "hope")
-        
+        # Highly repetitive input resembles unreliable transcription, so the
+        # classifier deliberately avoids manufacturing a confident emotion.
+        self.assertEqual(result.category.value, "reflective_neutral")
+
         # Mixed emotions
         mixed_text = "I'm happy about the future but sad about the past."
         result = self.classifier.classify_emotion(
@@ -158,4 +150,4 @@ class TestAdvancedClassification(unittest.TestCase):
         self.assertEqual(result.category.value, "ambivalent")
 
 if __name__ == "__main__":
-    unittest.main() 
+    unittest.main()

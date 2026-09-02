@@ -14,37 +14,37 @@ class StatsDashboard {
         this.activityHistory = [];
         this.intensityData = [];
         this.confidenceData = [];
-        
+
         this.initializeSocket();
         this.setupEventListeners();
         this.loadInitialData();
         this.initializeCharts();
         this.setupTabSystem(); // Add tab functionality
     }
-    
+
     initializeSocket() {
         if (typeof io !== 'undefined') {
             this.socket = io();
-            
+
             this.socket.on('connect', () => {
                 console.log('📊 Stats dashboard connected to server');
             });
-            
+
             this.socket.on('blob_added', (blobData) => {
                 console.log('📊 Real-time blob update received', blobData);
                 this.updateFromNewBlob(blobData);
             });
-            
+
             this.socket.on('visualization_cleared', () => {
                 console.log('📊 Visualization cleared, resetting stats');
                 this.resetAllStats();
             });
         }
     }
-    
+
     setupEventListeners() {
         console.log('📊 Setting up stats event listeners');
-        
+
         // No need for additional listeners since chart functionality is handled internally
     }
 
@@ -54,39 +54,39 @@ class StatsDashboard {
     setupTabSystem() {
         const tabButtons = document.querySelectorAll('.tab-btn');
         const tabPanels = document.querySelectorAll('.tab-panel');
-        
+
         tabButtons.forEach(button => {
             button.addEventListener('click', (e) => {
                 e.preventDefault();
                 const targetTab = button.dataset.tab;
-                
+
                 // Remove active class from all buttons and panels
                 tabButtons.forEach(btn => btn.classList.remove('active'));
                 tabPanels.forEach(panel => panel.classList.remove('active'));
-                
+
                 // Add active class to clicked button and corresponding panel
                 button.classList.add('active');
                 const targetPanel = document.getElementById(targetTab);
                 if (targetPanel) {
                     targetPanel.classList.add('active');
                 }
-                
+
                 console.log(`📊 Switched to tab: ${targetTab}`);
             });
         });
     }
-    
+
     async loadInitialData() {
         try {
             console.log('📊 Loading initial blob data...');
             const response = await fetch('/api/get_all_blobs');
-            
+
             if (!response.ok) {
                 throw new Error(`HTTP ${response.status}: ${response.statusText}`);
             }
-            
+
             const data = await response.json();
-            
+
             if (data.success && data.blobs) {
                 console.log(`📊 Loaded ${data.blobs.length} blobs`);
                 this.rawBlobs = data.blobs;
@@ -97,13 +97,13 @@ class StatsDashboard {
                 console.log('📊 No blobs found or API error');
                 this.updateAllMetrics(); // Update with zero values
             }
-            
+
         } catch (error) {
             console.error('❌ Failed to load initial data:', error);
             this.updateAllMetrics(); // Show zeros on error
         }
     }
-    
+
     processBlobs(blobs) {
         // Reset counters
         this.data = {
@@ -113,24 +113,24 @@ class StatsDashboard {
             ambivalent: 0,
             reflective_neutral: 0
         };
-        
+
         // Process activity history
         this.activityHistory = [];
         this.intensityData = [];
         this.confidenceData = [];
-        
+
         blobs.forEach(blob => {
             // Count categories
             const category = blob.category || 'reflective_neutral';
             if (this.data.hasOwnProperty(category)) {
         this.data[category]++;
             }
-            
+
             // Process for charts
             if (blob.created_at) {
                 const date = new Date(blob.created_at);
                 const hour = date.getHours();
-                
+
                 // Activity by hour
                 const hourKey = `${hour}:00`;
                 const existingHour = this.activityHistory.find(h => h.hour === hourKey);
@@ -140,7 +140,7 @@ class StatsDashboard {
                     this.activityHistory.push({ hour: hourKey, count: 1 });
                 }
             }
-            
+
             // Intensity and confidence data
             if (blob.intensity !== undefined) {
         this.intensityData.push({
@@ -148,7 +148,7 @@ class StatsDashboard {
                     category: blob.category
                 });
             }
-            
+
             if (blob.confidence !== undefined) {
                 this.confidenceData.push({
                     value: blob.confidence,
@@ -156,39 +156,39 @@ class StatsDashboard {
                 });
             }
         });
-        
+
         // Sort activity history by hour
         this.activityHistory.sort((a, b) => {
             const hourA = parseInt(a.hour.split(':')[0]);
             const hourB = parseInt(b.hour.split(':')[0]);
             return hourA - hourB;
         });
-        
+
         console.log('📊 Processed blobs:', this.data);
         console.log('📊 Activity history:', this.activityHistory);
     }
-    
+
     updateFromNewBlob(blobData) {
         // Add to raw blobs
         this.rawBlobs.push(blobData);
-        
+
         // Update category count
         const category = blobData.category || 'reflective_neutral';
         if (this.data.hasOwnProperty(category)) {
             this.data[category]++;
         }
-        
+
         // Update metrics and charts
         this.updateAllMetrics();
         this.updateCharts();
-        
+
         // Add to live feed if tab is active
         this.addFeedItem(`New ${category.replace('_', ' ')} emotion captured`, 'blob', category);
     }
-    
+
     updateAllMetrics() {
         const totalVoices = this.rawBlobs.length;
-        
+
         // Update main counters
         this.updateElement('total-voices', totalVoices);
         this.updateElement('hope-count', this.data.hope);
@@ -196,7 +196,7 @@ class StatsDashboard {
         this.updateElement('transformative-count', this.data.transformative);
         this.updateElement('ambivalent-count', this.data.ambivalent);
         this.updateElement('reflective-count', this.data.reflective_neutral);
-        
+
         // Update detailed stats
         this.updateElement('total-sessions', totalVoices);
         this.updateElement('hope-details', this.data.hope);
@@ -204,30 +204,33 @@ class StatsDashboard {
         this.updateElement('transformative-details', this.data.transformative);
         this.updateElement('ambivalent-details', this.data.ambivalent);
         this.updateElement('reflective-details', this.data.reflective_neutral);
-        
+
         // Calculate derived metrics
         const avgConfidence = this.calculateAverageConfidence();
         const avgDuration = this.calculateAverageDuration();
         const emotionDiversity = Object.values(this.data).filter(count => count > 0).length;
-        
+
         this.updateElement('avg-confidence', `${Math.round(avgConfidence * 100)}%`);
         this.updateElement('avg-duration', `${avgDuration}s`);
         this.updateElement('emotion-diversity', emotionDiversity);
-        
+
         console.log('📊 Updated all metrics');
     }
-    
+
     calculateAverageConfidence() {
         if (this.rawBlobs.length === 0) return 0;
         const total = this.rawBlobs.reduce((sum, blob) => sum + (blob.confidence || 0), 0);
         return total / this.rawBlobs.length;
     }
-    
+
     calculateAverageDuration() {
-        // Placeholder - would need duration data from recordings
-        return Math.round(15 + Math.random() * 10); // Mock 15-25 seconds
+        const durations = this.rawBlobs
+            .map(blob => Number(blob.duration))
+            .filter(duration => Number.isFinite(duration) && duration > 0);
+        if (durations.length === 0) return 0;
+        return Math.round(durations.reduce((sum, duration) => sum + duration, 0) / durations.length);
     }
-    
+
     updateElement(id, value) {
         const element = document.getElementById(id);
         if (element) {
@@ -235,7 +238,7 @@ class StatsDashboard {
                 // Animate number changes
                 const currentValue = parseInt(element.textContent) || 0;
                 const newValue = typeof value === 'string' ? parseInt(value) || 0 : value;
-                
+
                 if (!isNaN(currentValue) && !isNaN(newValue)) {
                     anime({
                         targets: { value: currentValue },
@@ -244,7 +247,7 @@ class StatsDashboard {
                         easing: 'easeOutCubic',
                         update: function(animation) {
                             const val = Math.round(animation.animatables[0].target.value);
-                            element.textContent = typeof value === 'string' ? 
+                            element.textContent = typeof value === 'string' ?
                                 value.replace(/\d+/, val) : val;
                         }
                     });
@@ -256,29 +259,29 @@ class StatsDashboard {
             }
         }
     }
-    
+
     initializeCharts() {
         console.log('📊 Initializing charts...');
-        
+
         // Initialize emotion pie chart
         this.initializeEmotionChart();
-        
+
         // Initialize daily activity chart
         this.initializeDailyChart();
-        
+
         // Initialize growth chart
         this.initializeGrowthChart();
     }
-    
+
     initializeEmotionChart() {
         const canvas = document.getElementById('emotion-pie-chart');
         if (!canvas) {
             console.warn('⚠️ Emotion pie chart canvas not found');
             return;
         }
-        
+
         const ctx = canvas.getContext('2d');
-        
+
         this.charts.emotionPie = new Chart(ctx, {
             type: 'doughnut',
             data: {
@@ -318,25 +321,25 @@ class StatsDashboard {
                 }
             }
         });
-        
+
         console.log('✅ Emotion pie chart initialized');
     }
-    
+
     initializeDailyChart() {
         const canvas = document.getElementById('daily-activity-chart');
         if (!canvas) {
             console.warn('⚠️ Daily activity chart canvas not found');
             return;
         }
-        
+
         const ctx = canvas.getContext('2d');
-        
+
         // Generate hourly labels
         const hourLabels = [];
         for (let i = 0; i < 24; i++) {
             hourLabels.push(`${i}:00`);
         }
-        
+
         this.charts.dailyActivity = new Chart(ctx, {
             type: 'line',
             data: {
@@ -382,19 +385,19 @@ class StatsDashboard {
                 }
             }
         });
-        
+
         console.log('✅ Daily activity chart initialized');
     }
-    
+
     initializeGrowthChart() {
         const canvas = document.getElementById('growth-chart');
         if (!canvas) {
             console.warn('⚠️ Growth chart canvas not found');
             return;
         }
-        
+
         const ctx = canvas.getContext('2d');
-        
+
         this.charts.growth = new Chart(ctx, {
             type: 'bar',
             data: {
@@ -439,13 +442,13 @@ class StatsDashboard {
                 }
             }
         });
-        
+
         console.log('✅ Growth chart initialized');
     }
-    
+
     updateCharts() {
         console.log('📊 Updating charts with new data');
-        
+
         // Update emotion pie chart
         if (this.charts.emotionPie) {
             this.charts.emotionPie.data.datasets[0].data = [
@@ -457,22 +460,22 @@ class StatsDashboard {
         ];
             this.charts.emotionPie.update();
         }
-        
+
         // Update daily activity chart
         if (this.charts.dailyActivity) {
             const hourlyData = new Array(24).fill(0);
-            
+
             this.activityHistory.forEach(entry => {
                 const hour = parseInt(entry.hour.split(':')[0]);
                 if (hour >= 0 && hour < 24) {
                     hourlyData[hour] = entry.count;
                 }
             });
-            
+
             this.charts.dailyActivity.data.datasets[0].data = hourlyData;
             this.charts.dailyActivity.update();
         }
-        
+
         // Update growth chart (mock data for now)
         if (this.charts.growth) {
             const totalBlobs = this.rawBlobs.length;
@@ -482,22 +485,22 @@ class StatsDashboard {
                 Math.max(0, totalBlobs - 5),
                 Math.max(0, totalBlobs)
             ];
-            
+
             this.charts.growth.data.datasets[0].data = mockWeeklyData;
             this.charts.growth.update();
         }
     }
-    
+
     addFeedItem(text, type = 'info', category = null) {
         const feedContainer = document.querySelector('.feed-container');
         if (!feedContainer) {
             console.warn('📊 Feed container not found');
             return;
         }
-        
+
         const feedItem = document.createElement('div');
         feedItem.className = `feed-item ${type}`;
-        
+
         let icon = '📊';
         if (type === 'blob') {
             const icons = {
@@ -513,7 +516,7 @@ class StatsDashboard {
         } else if (type === 'error') {
             icon = '⚠️';
         }
-        
+
         feedItem.innerHTML = `
             <div class="feed-icon">${icon}</div>
             <div class="feed-content">
@@ -521,15 +524,15 @@ class StatsDashboard {
                 <div class="feed-time">${new Date().toLocaleTimeString()}</div>
             </div>
         `;
-        
+
         feedContainer.insertBefore(feedItem, feedContainer.firstChild);
-        
+
         // Limit feed items
         const items = feedContainer.querySelectorAll('.feed-item');
         if (items.length > 10) {
             items[items.length - 1].remove();
         }
-        
+
         // Animate new item
         if (typeof anime !== 'undefined') {
             anime({
@@ -541,7 +544,7 @@ class StatsDashboard {
             });
         }
     }
-    
+
     resetAllStats() {
         this.data = {
             hope: 0,
@@ -552,7 +555,7 @@ class StatsDashboard {
         };
         this.rawBlobs = [];
         this.activityHistory = [];
-        
+
         this.updateAllMetrics();
         this.updateCharts();
         this.addFeedItem('Statistics reset', 'system');
@@ -564,41 +567,41 @@ class StatsDashboard {
     initializeTabs() {
         const tabBtns = document.querySelectorAll('.tab-btn');
         const tabPanels = document.querySelectorAll('.tab-panel');
-        
+
         if (tabBtns.length === 0 || tabPanels.length === 0) {
             console.warn('⚠️ Tab buttons or panels not found');
             return;
         }
-        
+
         console.log('🎛️ Initializing', tabBtns.length, 'tabs');
-        
+
         // Remove any existing listeners and add new ones
         tabBtns.forEach(btn => {
             // Clone button to remove old listeners
             const newBtn = btn.cloneNode(true);
             btn.parentNode.replaceChild(newBtn, btn);
-            
+
             newBtn.addEventListener('click', (e) => {
                 e.preventDefault();
                 const targetTab = newBtn.dataset.tab;
                 console.log('🎯 Tab clicked:', targetTab);
-                
+
                 if (targetTab) {
                     this.switchTab(targetTab);
                 }
             });
         });
-        
+
         // Ensure default tab is active
         this.switchTab('overview');
     }
-    
+
     /**
      * Switch to specific tab
      */
     switchTab(tabName) {
         console.log('🔄 Switching to tab:', tabName);
-        
+
         // Update button states
         const tabBtns = document.querySelectorAll('.tab-btn');
         tabBtns.forEach(btn => {
@@ -607,7 +610,7 @@ class StatsDashboard {
                 btn.classList.add('active');
             }
         });
-        
+
         // Update panel visibility
         const tabPanels = document.querySelectorAll('.tab-panel');
         tabPanels.forEach(panel => {
@@ -617,7 +620,7 @@ class StatsDashboard {
                 console.log('✅ Activated panel:', tabName);
             }
         });
-        
+
         // Load content based on tab
         switch(tabName) {
             case 'overview':
@@ -634,41 +637,41 @@ class StatsDashboard {
                 break;
         }
     }
-    
+
     /**
      * Load overview data for the overview tab
      */
     loadOverviewData() {
         console.log('📊 Loading overview data');
-        
+
         const metrics = {
             'total-sessions': this.stats.total_voices || 0,
             'avg-duration': '15s', // Placeholder
             'avg-confidence': Math.round((this.stats.avg_confidence || 0) * 100) + '%',
             'emotion-diversity': Object.keys(this.stats.emotions || {}).length
         };
-        
+
         Object.entries(metrics).forEach(([id, value]) => {
             const element = document.getElementById(id);
             if (element) {
-                this.animateValue(element, 0, parseInt(value) || 0, 1000, 
+                this.animateValue(element, 0, parseInt(value) || 0, 1000,
                     value.toString().includes('%') ? '%' : (value.toString().includes('s') ? 's' : ''));
             }
         });
     }
-    
+
     /**
      * Load detailed emotion data
      */
     loadEmotionDetails() {
         console.log('🎭 Loading emotion details');
-        
+
         const detailsContainer = document.getElementById('emotions');
         if (!detailsContainer) return;
-        
+
         const emotions = this.stats.emotions || {};
         const detailGrid = detailsContainer.querySelector('.detailed-grid');
-        
+
         if (detailGrid) {
             detailGrid.innerHTML = Object.entries(emotions).map(([emotion, count]) => `
                 <div class="detail-card ${emotion}">
@@ -679,16 +682,16 @@ class StatsDashboard {
             `).join('');
         }
     }
-    
+
     /**
      * Load pattern analysis data
      */
     loadPatternData() {
         console.log('📈 Loading pattern data');
-        
+
         const patternsContainer = document.getElementById('patterns');
         if (!patternsContainer) return;
-        
+
         // Generate some sample pattern data
         const patterns = [
             { name: 'Peak Activity', value: '2-4 PM', description: 'Most emotions shared during afternoon' },
@@ -696,7 +699,7 @@ class StatsDashboard {
             { name: 'Growth Trend', value: '+15%', description: 'Weekly increase in participation' },
             { name: 'Connection Rate', value: '87%', description: 'Emotions that resonate with others' }
         ];
-        
+
         const detailGrid = patternsContainer.querySelector('.detailed-grid');
         if (detailGrid) {
             detailGrid.innerHTML = patterns.map(pattern => `
@@ -708,26 +711,26 @@ class StatsDashboard {
             `).join('');
         }
     }
-    
+
     /**
      * Load live feed data
      */
     loadLiveFeed() {
         console.log('📡 Loading live feed');
-        
+
         const feedContainer = document.getElementById('insights');
         if (!feedContainer) return;
-        
+
         // Generate recent activity feed
         const recentEmotions = this.generateRecentFeed();
-        
+
         let feedGrid = feedContainer.querySelector('.feed-grid');
         if (!feedGrid) {
             feedGrid = document.createElement('div');
             feedGrid.className = 'feed-grid';
             feedContainer.appendChild(feedGrid);
         }
-        
+
         feedGrid.innerHTML = recentEmotions.map(item => `
             <div class="feed-item">
                 <div class="feed-icon" style="background: ${this.getEmotionColor(item.emotion)};">
@@ -740,7 +743,7 @@ class StatsDashboard {
             </div>
         `).join('');
     }
-    
+
     /**
      * Generate recent feed data
      */
@@ -753,13 +756,13 @@ class StatsDashboard {
             ambivalent: ['Complex feelings were expressed', 'Inner conflict found voice', 'Mixed emotions created harmony'],
             reflective_neutral: ['Thoughtful contemplation was shared', 'Quiet wisdom emerged', 'Peaceful reflection resonated']
         };
-        
+
         return Array.from({length: 8}, (_, i) => {
             const emotion = emotions[Math.floor(Math.random() * emotions.length)];
             const texts = sampleTexts[emotion];
             const text = texts[Math.floor(Math.random() * texts.length)];
             const minutesAgo = Math.floor(Math.random() * 60) + 1;
-            
+
             return {
                 emotion,
                 text,
@@ -767,7 +770,7 @@ class StatsDashboard {
             };
         });
     }
-    
+
     /**
      * Get emotion description
      */
@@ -781,7 +784,7 @@ class StatsDashboard {
         };
         return descriptions[emotion] || 'Unique emotional expressions contributing to our shared experience.';
     }
-    
+
     /**
      * Get emotion icon
      */
@@ -795,7 +798,7 @@ class StatsDashboard {
         };
         return icons[emotion] || '🌟';
     }
-    
+
     /**
      * Get emotion color
      */
@@ -815,24 +818,24 @@ class StatsDashboard {
      */
     async initialize() {
         console.log('🚀 Initializing Statistics Manager');
-        
+
         try {
             // Initialize WebSocket connection
             this.initializeSocket();
-            
+
             // Initialize tab functionality
             this.initializeTabs();
-            
+
             // Load initial data
             await this.loadInitialData();
-            
+
             // Initialize charts after data is loaded
             setTimeout(() => {
                 this.initializeCharts();
             }, 100);
-            
+
             console.log('✅ Statistics Manager initialized successfully');
-            
+
         } catch (error) {
             console.error('❌ Error initializing Statistics Manager:', error);
         }
@@ -842,7 +845,7 @@ class StatsDashboard {
 // Initialize dashboard when DOM is loaded
 document.addEventListener('DOMContentLoaded', () => {
     console.log('📊 Initializing Stats Dashboard...');
-    
+
     // Only initialize if we're on the stats page
     if (document.body.classList.contains('stats-page')) {
         window.statsDashboard = new StatsDashboard();
@@ -855,4 +858,4 @@ function loadBasicStats() {
     if (window.statsDashboard) {
         window.statsDashboard.loadInitialData();
     }
-} 
+}

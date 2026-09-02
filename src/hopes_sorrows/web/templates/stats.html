@@ -3,19 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Statistics - Hopes & Sorrows</title>
+    <title>Statistics - EchoPulse</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
+
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
     <link rel="icon" type="image/png" sizes="512x512" href="{{ url_for('static', filename='galaxy.png') }}">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
     <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='favicon-16x16.png') }}">
     <link rel="apple-touch-icon" href="{{ url_for('static', filename='galaxy.png') }}">
-    
+
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="{{ url_for('static', filename='js/anime.min.js') }}"></script>
 </head>
@@ -24,7 +24,7 @@
     <nav class="nav-bar">
         <div class="nav-container">
             <a href="/" class="nav-logo">
-                <span class="logo-text">Hopes & Sorrows</span>
+                <span class="logo-text">EchoPulse</span>
             </a>
             <div class="nav-links">
                 <a href="/" class="nav-link">Home</a>
@@ -53,35 +53,35 @@
                     <div class="stat-label">Total Voices Shared</div>
                     <div class="stat-sublabel">Emotional expressions captured</div>
                 </div>
-                
+
                 <div class="stat-card hope">
                     <div class="stat-icon">✨</div>
                     <div class="stat-number" id="hope-count">0</div>
                     <div class="stat-label">Hope</div>
                     <div class="stat-sublabel">Rising with optimism</div>
                 </div>
-                
+
                 <div class="stat-card sorrow">
                     <div class="stat-icon">💙</div>
                     <div class="stat-number" id="sorrow-count">0</div>
                     <div class="stat-label">Sorrow</div>
                     <div class="stat-sublabel">Finding solace in depths</div>
                 </div>
-                
+
                 <div class="stat-card transformative">
                     <div class="stat-icon">🔥</div>
                     <div class="stat-number" id="transformative-count">0</div>
                     <div class="stat-label">Transformative</div>
                     <div class="stat-sublabel">Evolving and changing</div>
                 </div>
-                
+
                 <div class="stat-card ambivalent">
                     <div class="stat-icon">⚖️</div>
                     <div class="stat-number" id="ambivalent-count">0</div>
                     <div class="stat-label">Ambivalent</div>
                     <div class="stat-sublabel">Complex inner patterns</div>
                 </div>
-                
+
                 <div class="stat-card reflective">
                     <div class="stat-icon">🤔</div>
                     <div class="stat-number" id="reflective-count">0</div>
@@ -96,26 +96,26 @@
             <h2 class="section-title">Understanding Our Emotional Climate</h2>
             <div class="content-text">
                 <p>
-                    These statistics represent more than numbers—they're a reflection of our shared humanity. 
+                    These statistics represent more than numbers—they're a reflection of our shared humanity.
                     Each voice contributes to a growing understanding of how we collectively experience and process emotions.
                 </p>
-                
+
                 <h3>🌡️ Emotional Climate Patterns</h3>
                 <p>
-                    Notice how emotions shift throughout days and seasons. <strong>Hope tends to rise in mornings</strong>, 
+                    Notice how emotions shift throughout days and seasons. <strong>Hope tends to rise in mornings</strong>,
                     while reflection deepens in evening hours. These patterns reveal the natural rhythms of human experience.
                 </p>
-                
+
                 <h3>🤝 Social Dynamics of Emotion</h3>
                 <p>
-                    Watch how similar emotions cluster together, creating support networks. When someone shares sorrow, 
-                    others find comfort in knowing they're not alone. <strong>Every emotion creates ripples</strong> that 
+                    Watch how similar emotions cluster together, creating support networks. When someone shares sorrow,
+                    others find comfort in knowing they're not alone. <strong>Every emotion creates ripples</strong> that
                     extend far beyond the individual moment.
                 </p>
-                
+
                 <h3>📈 Recent Patterns</h3>
                 <p>
-                    Our emotional landscape evolves continuously. Seasonal changes, global events, and shared experiences 
+                    Our emotional landscape evolves continuously. Seasonal changes, global events, and shared experiences
                     all influence the collective emotional climate, making each day's emotional constellation unique.
                 </p>
             </div>
@@ -129,25 +129,25 @@
                     <h3 class="chart-title">Emotion Constellation</h3>
                     <canvas id="emotion-pie-chart"></canvas>
                     <p class="chart-description">
-                        The relative balance of emotional categories reveals our collective state. Notice how hope and 
+                        The relative balance of emotional categories reveals our collective state. Notice how hope and
                         sorrow often coexist—a reminder that both joy and sadness are essential parts of human experience.
                     </p>
                 </div>
-                
+
                 <div class="chart-container">
                     <h3 class="chart-title">Daily Rhythms</h3>
                     <canvas id="daily-activity-chart"></canvas>
                     <p class="chart-description">
-                        Emotional sharing follows natural rhythms. Morning hours carry hope and determination, while 
+                        Emotional sharing follows natural rhythms. Morning hours carry hope and determination, while
                         evenings bring reflection and introspection. These patterns reflect our biological and social cycles.
                     </p>
                 </div>
-                
+
                 <div class="chart-container">
                     <h3 class="chart-title">Cosmic Growth</h3>
                     <canvas id="growth-chart"></canvas>
                     <p class="chart-description">
-                        As more voices join our emotional universe, we see increasing diversity and richness. Each new 
+                        As more voices join our emotional universe, we see increasing diversity and richness. Each new
                         participant adds unique perspectives, creating a more complete picture of human emotion.
                     </p>
                 </div>
@@ -163,7 +163,7 @@
                 <button class="tab-btn" data-tab="patterns">Patterns</button>
                 <button class="tab-btn" data-tab="insights">Live Feed</button>
             </div>
-            
+
             <div class="tab-content">
                 <div class="tab-panel active" id="overview">
                     <div class="detailed-grid">
@@ -189,7 +189,7 @@
                         </div>
                     </div>
                 </div>
-                
+
                 <div class="tab-panel" id="emotions">
                     <div class="detailed-grid">
                         <div class="detail-card hope">
@@ -219,7 +219,7 @@
                         </div>
                     </div>
                 </div>
-                
+
                 <div class="tab-panel" id="patterns">
                     <div class="detailed-grid">
                         <div class="detail-card">
@@ -244,7 +244,7 @@
                         </div>
                     </div>
                 </div>
-                
+
                 <div class="tab-panel" id="insights">
                     <div class="live-feed">
                         <h3>Recent Emotional Expressions</h3>
@@ -267,13 +267,13 @@
             <h2 class="section-title">The Ripple Effect of Shared Emotion</h2>
             <div class="content-text">
                 <p>
-                    When someone shares their vulnerability, others find comfort in knowing they're not alone. When hope is 
-                    expressed, it lifts those who encounter it. <strong>Every emotion shared creates visible ripples</strong> 
+                    When someone shares their vulnerability, others find comfort in knowing they're not alone. When hope is
+                    expressed, it lifts those who encounter it. <strong>Every emotion shared creates visible ripples</strong>
                     that extend far beyond the individual moment of expression.
                 </p>
                 <p>
-                    These statistics capture the beautiful truth that our emotions are not isolated experiences but living 
-                    forces that connect us. In sharing our hopes and sorrows, we create bonds of understanding that remind 
+                    These statistics capture the beautiful truth that our emotions are not isolated experiences but living
+                    forces that connect us. In sharing our hopes and sorrows, we create bonds of understanding that remind
                     us of our fundamental interconnectedness.
                 </p>
             </div>
@@ -284,7 +284,7 @@
     <footer class="footer">
         <div class="container">
             <div class="footer-content">
-                <p>&copy; 2025 Hopes & Sorrows. A space for shared human experience.</p>
+                <p>&copy; 2026 EchoPulse. An educational emotional-visualization project.</p>
                 <div class="footer-links">
                     <a href="https://github.com/Pyr-0/Hopes-Sorrows_AI" target="_blank" rel="noopener noreferrer" class="footer-link">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
@@ -306,4 +306,4 @@
     <!-- Load Stats Script -->
     <script src="{{ url_for('static', filename='js/stats.js') }}"></script>
 </body>
-</html> 
+</html>

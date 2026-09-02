@@ -6,6 +6,7 @@ from .sa_transformers import SentimentAnalyzer, analyze_sentiment
 from .sa_LLM import LLMSentimentAnalyzer, analyze_sentiment as analyze_sentiment_llm
 from .advanced_classifier import AdvancedHopeSorrowClassifier, EmotionCategory
 from .combined_analyzer import CombinedSentimentAnalyzer, analyze_sentiment_combined
+from .local_analyzer import LocalSentimentAnalyzer, analyze_sentiment_local
 
 __all__ = [
     'SentimentAnalyzer',
@@ -15,5 +16,7 @@ __all__ = [
     'CombinedSentimentAnalyzer',
     'analyze_sentiment',
     'analyze_sentiment_llm',
-    'analyze_sentiment_combined'
-] 
+    'analyze_sentiment_combined',
+    'LocalSentimentAnalyzer',
+    'analyze_sentiment_local'
+]

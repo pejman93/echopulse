@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Share Your Voice - Hopes & Sorrows</title>
+    <title>Experience - EchoPulse</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
+
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
     <link rel="icon" type="image/png" sizes="512x512" href="{{ url_for('static', filename='galaxy.png') }}">
@@ -16,7 +16,7 @@
     <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='favicon-16x16.png') }}">
     <link rel="apple-touch-icon" href="{{ url_for('static', filename='galaxy.png') }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
-    
+
     <!-- Visualization Support -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 </head>
@@ -25,7 +25,7 @@
     <nav class="nav-bar">
         <div class="nav-container">
             <a href="/" class="nav-logo">
-                <span class="logo-text">Hopes & Sorrows</span>
+                <span class="logo-text">EchoPulse</span>
             </a>
             <div class="nav-links">
                 <a href="/" class="nav-link">Home</a>
@@ -42,7 +42,7 @@
         <div id="visualization-container" style="position: relative; width: 100vw; height: 100vh; overflow: hidden;">
             <!-- The IntegratedEmotionVisualizer will create its own canvas here -->
         </div>
-        
+
         <!-- Blob Info Toggle Button -->
         <button id="blob-info-toggle" class="blob-info-toggle" title="Toggle Emotion Categories">
             <div class="toggle-content">
@@ -50,7 +50,7 @@
                 <div class="toggle-label">EMOTIONS</div>
             </div>
         </button>
-        
+
         <!-- Recording Interface -->
         <div class="recording-interface">
             <div class="recording-panel">
@@ -59,7 +59,7 @@
                     <div class="status-text">Ready to Record</div>
                     <div class="status-subtitle">Click to share your emotional journey</div>
                 </div>
-                
+
                 <!-- Recording Controls -->
                 <div class="recording-controls">
                     <button id="record-button" class="record-btn" title="Start Recording">
@@ -67,7 +67,7 @@
                             <div class="record-circle"></div>
                         </div>
                     </button>
-                    
+
                     <!-- Timer -->
                     <div id="timer" class="timer">
                         <div class="timer-circle">
@@ -81,14 +81,28 @@
                         </div>
                     </div>
                 </div>
-                
+
+                <div class="demo-divider"><span>or try the no-key demo</span></div>
+                <form id="text-demo-form" class="text-demo-form">
+                    <label for="text-demo-input">Write a short reflection</label>
+                    <textarea id="text-demo-input" maxlength="2000" rows="3" placeholder="I feel nervous about the change, but I am hopeful about what comes next."></textarea>
+                    <div class="demo-samples" aria-label="Sample reflections">
+                        <button type="button" data-sample="I feel hopeful about tomorrow and excited to grow.">Hope</button>
+                        <button type="button" data-sample="I feel sad and lost after everything changed.">Sorrow</button>
+                        <button type="button" data-sample="I was hurt, but I learned to heal and move forward.">Growth</button>
+                        <button type="button" data-sample="I am excited about the future but scared of what might happen.">Mixed</button>
+                    </div>
+                    <button id="text-demo-submit" class="text-demo-submit" type="submit">Create emotion blob</button>
+                    <p id="analysis-mode-status" class="analysis-mode-status">Checking available analysis modes…</p>
+                </form>
+
                 <!-- Processing Status -->
                 <div id="processing-status" class="processing-panel">
                     <div class="processing-spinner"></div>
                     <div class="processing-text">Analyzing your voice...</div>
                     <div class="processing-subtitle">Discovering the emotions within</div>
                 </div>
-                
+
                 <!-- Error Messages -->
                 <div id="error-panel" class="error-panel">
                     <div class="error-icon">⚠️</div>
@@ -97,7 +111,7 @@
                 </div>
             </div>
         </div>
-        
+
         <!-- Blob Information Panel -->
         <div id="blob-info-panel" class="blob-info-panel">
             <div class="blob-info-content">
@@ -141,13 +155,13 @@
                 </div>
             </div>
         </div>
-        
+
         <!-- Analysis Confirmation Panel -->
         <div id="analysis-confirmation" class="analysis-confirmation-panel">
             <div class="analysis-header">
                 <span class="sparkle-icon">✨</span>
-                <h2>Voice Analysis Complete!</h2>
-                <p>Your emotional journey has been transformed into living art</p>
+                <h2>Reflection Analysis Complete!</h2>
+                <p>Your reflection has been transformed into living art</p>
             </div>
 
             <div class="analysis-grid">
@@ -160,13 +174,13 @@
                 <div class="metric-card">
                     <div class="metric-icon">🗣️</div>
                     <div class="metric-value" id="analysis-utterances">0</div>
-                    <div class="metric-label">Voice Segments</div>
+                    <div class="metric-label">Reflection Segments</div>
                     <div class="metric-sublabel">Individual emotional expressions detected</div>
                 </div>
                 <div class="metric-card">
                     <div class="metric-icon">🎯</div>
                     <div class="metric-value" id="analysis-confidence">0%</div>
-                    <div class="metric-label">AI Confidence</div>
+                    <div class="metric-label">Analysis Confidence</div>
                     <div class="metric-sublabel">Accuracy of emotion detection</div>
                 </div>
             </div>
@@ -189,7 +203,7 @@
                 </button>
             </div>
         </div>
-        
+
         <!-- Instructions Panel -->
         <div id="instructions" class="instructions-panel">
             <div class="instructions-content">
@@ -221,7 +235,7 @@
     <footer class="footer" style="position: fixed; bottom: 0; left: 0; right: 0; z-index: 1000; background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(10px); padding: 10px 0;">
         <div class="container">
             <div class="footer-content" style="display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem;">
-                <p>&copy; 2025 Hopes & Sorrows. A space for shared human experience.</p>
+                <p>&copy; 2026 EchoPulse. Creative interpretation, not a clinical diagnosis.</p>
                 <div class="footer-links" style="display: flex; gap: 15px;">
                     <a href="https://github.com/Pyr-0/Hopes-Sorrows_AI" target="_blank" rel="noopener noreferrer" class="footer-link" style="color: rgba(255, 255, 255, 0.7); display: flex; align-items: center; gap: 5px; text-decoration: none;">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
@@ -254,9 +268,9 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.js"></script>
     <script src="{{ url_for('static', filename='js/emotion-visualizer.js') }}"></script>
     <script src="{{ url_for('static', filename='js/blob-visualizer.js') }}"></script>
-    <script src="{{ url_for('static', filename='js/audio-recorder.js') }}"></script>
     <script src="{{ url_for('static', filename='js/app.js') }}"></script>
-    
+    <script src="{{ url_for('static', filename='js/text-demo.js') }}"></script>
+
     <!-- Visualization Support Detection -->
     <script>
         // Check for required features
@@ -270,7 +284,7 @@
                 return false;
             }
         }
-        
+
         if (!checkVisualizationSupport()) {
             console.warn('⚠️ Canvas 2D not supported - visualization may not work properly');
         } else {
@@ -278,4 +292,4 @@
         }
     </script>
 </body>
-</html> 
+</html>

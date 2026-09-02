@@ -1,6 +1,5 @@
 from sqlalchemy import create_engine, Column, Integer, String, Float, DateTime, ForeignKey, Enum, Text
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import relationship
+from sqlalchemy.orm import declarative_base, relationship
 from datetime import datetime
 import enum
 
@@ -12,6 +11,7 @@ class AnalyzerType(enum.Enum):
     TRANSFORMER = "transformer"
     LLM = "llm"
     COMBINED = "combined"  # New type for combined transformer + LLM results
+    LOCAL = "local"
 
 class RecordingSession(Base):
     """Model for storing recording session information"""
@@ -19,11 +19,11 @@ class RecordingSession(Base):
 
     id = Column(Integer, primary_key=True)
     session_name = Column(String(50), unique=True, nullable=False)  # "Recording-001"
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=datetime.now)
     duration = Column(Float, nullable=True)  # Actual recording duration
     speaker_count = Column(Integer, default=1)  # Number of speakers detected
     quality_score = Column(Float, nullable=True)  # Average confidence score
-    
+
     # Relationships
     speakers = relationship("Speaker", back_populates="recording_session")
 
@@ -39,8 +39,8 @@ class Speaker(Base):
     global_sequence = Column(Integer, unique=True, nullable=False)  # 1, 2, 3, 4...
     recording_session_id = Column(Integer, ForeignKey('recording_sessions.id'), nullable=False)
     assemblyai_speaker_id = Column(String(10), nullable=False)  # "A", "B", "C" from AssemblyAI
-    created_at = Column(DateTime, default=datetime.utcnow)
-    last_seen = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=datetime.now)
+    last_seen = Column(DateTime, default=datetime.now, onupdate=datetime.now)
 
     # Relationships
     recording_session = relationship("RecordingSession", back_populates="speakers")
@@ -59,7 +59,7 @@ class Transcription(Base):
     duration = Column(Float, nullable=True)  # Length of utterance in seconds
     word_count = Column(Integer, nullable=True)  # Number of words
     confidence_score = Column(Float, nullable=True)  # AssemblyAI confidence
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=datetime.now)
 
     # Relationships
     speaker = relationship("Speaker", back_populates="transcriptions")
@@ -80,10 +80,10 @@ class SentimentAnalysis(Base):
     score = Column(Float, nullable=False)
     confidence = Column(Float, nullable=False)
     explanation = Column(Text, nullable=True)  # Only for LLM analyzer
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=datetime.now)
 
     # Relationships
     transcription = relationship("Transcription", back_populates="sentiment_analyses")
 
     def __repr__(self):
-        return f"<SentimentAnalysis(analyzer='{self.analyzer_type.value}', label='{self.label}', category='{self.category}')>" 
+        return f"<SentimentAnalysis(analyzer='{self.analyzer_type.value}', label='{self.label}', category='{self.category}')>"
