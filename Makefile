@@ -1,10 +1,13 @@
-# Makefile for Hopes & Sorrows - Interactive Emotional Voice Analysis
+# Makefile for EchoPulse
 
-.PHONY: help install install-dev clean test lint format run-web run-cli setup-db setup-env docs
+.PHONY: help venv install install-dev clean test lint format run-web run-cli setup-db setup-env docs
+
+PYTHON := .venv/bin/python
+PIP := $(PYTHON) -m pip
 
 # Default target
 help:
-	@echo "🎭 Hopes & Sorrows - Development Commands"
+	@echo "🎭 EchoPulse - Development Commands"
 	@echo ""
 	@echo "Setup Commands:"
 	@echo "  install      - Install production dependencies"
@@ -30,13 +33,16 @@ help:
 	@echo "  docker-run   - Run Docker container"
 
 # Installation
-install:
+venv:
+	python3 -m venv .venv
+
+install: venv
 	@echo "📦 Installing production dependencies..."
-	pip3 install -r requirements.txt
+	$(PIP) install -r requirements.txt
 
 install-dev: install
 	@echo "🛠️  Installing development dependencies..."
-	pip3 install -e ".[dev]"
+	$(PIP) install -e ".[dev]"
 
 # Environment setup
 setup-env:
@@ -51,7 +57,7 @@ setup-env:
 
 setup-db:
 	@echo "🗄️  Setting up database..."
-	python3 scripts/setup_db.py
+	$(PYTHON) scripts/setup_db.py
 
 setup: setup-env install setup-db
 	@echo "✅ Complete setup finished!"
@@ -69,7 +75,7 @@ clean:
 
 test:
 	@echo "🧪 Running tests..."
-	python3 -m pytest tests/ -v --cov=src/hopes_sorrows --cov-report=html --cov-report=term
+	$(PYTHON) -m pytest
 
 lint:
 	@echo "🔍 Running linting checks..."
@@ -84,11 +90,11 @@ format:
 run-web:
 	@echo "🎭 Starting web application..."
 	@echo "🌐 Once started, visit: http://localhost:8080"
-	python3 scripts/run_web.py
+	$(PYTHON) scripts/run_web.py
 
 run-cli:
 	@echo "🤖 Starting CLI sentiment analysis..."
-	python3 scripts/analyze_sentiment.py -i
+	$(PYTHON) scripts/analyze_sentiment.py -i
 
 run-audio:
 	@echo "🎤 Starting audio analysis..."
@@ -111,4 +117,4 @@ docker-run:
 # Development server with auto-reload
 dev-server:
 	@echo "🔥 Starting development server with auto-reload..."
-	FLASK_ENV=development python3 scripts/run_web.py 
+	FLASK_ENV=development python3 scripts/run_web.py

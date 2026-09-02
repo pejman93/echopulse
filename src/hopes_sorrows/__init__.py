@@ -1,14 +1,13 @@
 """
-Hopes & Sorrows - Interactive Emotional Voice Analysis
+EchoPulse - Interactive Emotional Voice Analysis
 
-An innovative platform that captures, analyzes, and visualizes human emotions 
+An innovative platform that captures, analyzes, and visualizes human emotions
 through voice recordings using advanced AI.
 """
 
-__version__ = "1.0.0"
-__author__ = "Hopes & Sorrows Team"
-__email__ = "team@hopes-sorrows.com"
+__version__ = "1.1.0"
+__author__ = "EchoPulse contributors"
 
 from .core import *
 from .analysis import *
-from .data import * 
+from .data import *

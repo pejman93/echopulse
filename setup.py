@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Setup script for Hopes & Sorrows - Interactive Emotional Voice Analysis
+Setup script for EchoPulse - Interactive Emotional Voice Analysis
 """
 
 from setuptools import setup, find_packages
@@ -19,14 +19,13 @@ if requirements_file.exists():
     requirements = [req.strip() for req in requirements if req.strip() and not req.startswith('#')]
 
 setup(
-    name="hopes-sorrows",
-    version="1.0.0",
-    author="Hopes & Sorrows Team",
-    author_email="team@hopes-sorrows.com",
+    name="echopulse",
+    version="1.1.0",
+    author="EchoPulse contributors",
     description="Interactive Emotional Voice Analysis using AI",
     long_description=long_description,
     long_description_content_type="text/markdown",
-    url="https://github.com/hopes-sorrows/hopes-sorrows",
+    url="https://github.com/pejman93/echopulse",
     package_dir={"": "src"},
     packages=find_packages(where="src"),
     classifiers=[
@@ -37,12 +36,12 @@ setup(
         "Topic :: Multimedia :: Sound/Audio :: Analysis",
         "License :: OSI Approved :: MIT License",
         "Programming Language :: Python :: 3",
-        "Programming Language :: Python :: 3.8",
-        "Programming Language :: Python :: 3.9",
-        "Programming Language :: Python :: 3.10",
         "Programming Language :: Python :: 3.11",
+        "Programming Language :: Python :: 3.12",
+        "Programming Language :: Python :: 3.13",
+        "Programming Language :: Python :: 3.14",
     ],
-    python_requires=">=3.8",
+    python_requires=">=3.11,<3.15",
     install_requires=requirements,
     extras_require={
         "dev": [
@@ -57,13 +56,6 @@ setup(
             "soundfile>=0.12.0",
         ],
     },
-    entry_points={
-        "console_scripts": [
-            "hopes-sorrows=hopes_sorrows.__main__:main",
-            "hopes-sorrows-web=hopes_sorrows.web.api.app:main",
-            "hopes-sorrows-cli=hopes_sorrows.cli.__main__:main",
-        ],
-    },
     include_package_data=True,
     package_data={
         "hopes_sorrows.web": ["static/**/*", "templates/**/*"],
@@ -71,8 +63,7 @@ setup(
     zip_safe=False,
     keywords="sentiment analysis, emotion detection, voice analysis, AI, machine learning",
     project_urls={
-        "Bug Reports": "https://github.com/hopes-sorrows/hopes-sorrows/issues",
-        "Source": "https://github.com/hopes-sorrows/hopes-sorrows",
-        "Documentation": "https://hopes-sorrows.readthedocs.io/",
+        "Bug Reports": "https://github.com/pejman93/echopulse/issues",
+        "Source": "https://github.com/pejman93/echopulse",
     },
-) 
+)

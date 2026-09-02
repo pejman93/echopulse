@@ -35,35 +35,35 @@ class Config:
 		SentimentLabel.NEGATIVE: -0.5,
 		SentimentLabel.VERY_NEGATIVE: -0.8
 	}
-	
+
 	# Original thresholds for hope/sorrow categorization
 	SENTIMENT_THRESHOLD_HOPE = 0.3
 	SENTIMENT_THRESHOLD_SORROW = -0.2
-	
+
 	# Confidence thresholds of the LLM model to be used for the combined analysis
 	HIGH_CONFIDENCE = 0.8
 	MEDIUM_CONFIDENCE = 0.6
 	LOW_CONFIDENCE = 0.4
-	
+
 	# Default model to use
 	LLM_MODEL = "gpt-4o-mini"  # More accurate model for sentiment analysis
 
 class LLMSentimentAnalyzer:
 	"""Enhanced class for analyzing sentiment in text using an LLM."""
-		
+
 	def __init__(self, api_key=None, model_name=None):
 		"""Initialize the sentiment analyzer with OpenAI API."""
 		self.api_key = api_key or os.getenv("OPENAI_API_KEY")
-		if not self.api_key:
-			self.api_key = input("Please enter your OpenAI API key: ")
-		
+		if not self.api_key or self.api_key == "your_openai_api_key_here":
+			raise ValueError("OPENAI_API_KEY is not configured")
+
 		self.client = openai.OpenAI(api_key=self.api_key)
 		self.model_name = model_name or Config.LLM_MODEL
 		print(f"LLM Sentiment Analyzer initialized with model: {self.model_name}")
-		
+
 		# Initialize advanced classifier
 		self.advanced_classifier = AdvancedHopeSorrowClassifier()
-		
+
 	def get_sentiment_category(self, score):
 		"""Map detailed sentiment to hope/sorrow category."""
 		if score >= Config.SENTIMENT_THRESHOLD_HOPE:
@@ -72,7 +72,7 @@ class LLMSentimentAnalyzer:
 			return SentimentCategory.SORROW.value
 		else:
 			return SentimentCategory.NEUTRAL.value
-		
+
 	def analyze(self, text: str, speaker_id: Optional[str] = None, context_window: Optional[List[str]] = None) -> Dict:
 		"""
 		Analyze the sentiment of the given text using an LLM with enhanced scoring and classification.
@@ -95,7 +95,7 @@ class LLMSentimentAnalyzer:
 				"confidence": 0.9,
 				"explanation": "Empty text provided."
 			}
-		
+
 		# Create a detailed system prompt for consistent sentiment analysis
 		system_prompt = """You are an expert sentiment analysis system. Analyze the provided text and return a JSON object with the following fields:
 		- score: a float between -1.0 (extremely negative) and 1.0 (extremely positive)
@@ -103,16 +103,16 @@ class LLMSentimentAnalyzer:
 		- intensity: absolute value of the score (how strong the sentiment is)
 		- confidence: your confidence in the analysis from 0.0 to 1.0
 		- explanation: a detailed explanation of your reasoning (2-3 sentences)
-		
+
 		Consider the following factors in your analysis:
 		1. Emotional intensity and strength
 		2. Context and tone
 		3. Word choice and language patterns
 		4. Cultural and contextual nuances
 		5. Mixed emotions and their balance
-		
+
 		Important: Return ONLY the JSON object with no other text."""
-		
+
 		# Make the API call
 		try:
 			response = self.client.chat.completions.create(
@@ -124,14 +124,14 @@ class LLMSentimentAnalyzer:
 				temperature=0.3,  # Lower temperature for more consistent results
 				response_format={"type": "json_object"}  # Ensure JSON response
 			)
-			
+
 			# Extract and parse the JSON response
 			result_json = response.choices[0].message.content
 			result = json.loads(result_json)
-			
+
 			# Validate and normalize the result
 			result = self._validate_and_normalize_result(result)
-			
+
 			# Get advanced emotion classification
 			classification = self.advanced_classifier.classify_emotion(
 				text=text,
@@ -139,7 +139,7 @@ class LLMSentimentAnalyzer:
 				speaker_id=speaker_id or "unknown",
 				context_window=context_window
 			)
-			
+
 			# Add classification results
 			result["category"] = classification.category.value
 			result["classification_confidence"] = classification.confidence
@@ -152,9 +152,9 @@ class LLMSentimentAnalyzer:
 				for pattern, weight in classification.matched_patterns
 			]
 			result["explanation"] = classification.explanation
-			
+
 			return result
-			
+
 		except Exception as e:
 			print(f"Error during sentiment analysis: {e}")
 			return {
@@ -165,7 +165,7 @@ class LLMSentimentAnalyzer:
 				"confidence": 0.0,
 				"explanation": f"Analysis failed due to error: {str(e)}"
 			}
-	
+
 	def _validate_and_normalize_result(self, result: Dict) -> Dict:
 		"""Validate and normalize the sentiment analysis result."""
 		# Ensure all required fields are present
@@ -176,16 +176,16 @@ class LLMSentimentAnalyzer:
 					result["intensity"] = abs(float(result["score"]))
 				else:
 					result[field] = 0.0 if field in ["score", "intensity", "confidence"] else "neutral" if field == "label" else "No explanation provided."
-		
+
 		# Normalize score to [-1, 1] range
 		result["score"] = max(min(float(result["score"]), 1.0), -1.0)
-		
+
 		# Normalize confidence to [0, 1] range
 		result["confidence"] = max(min(float(result["confidence"]), 1.0), 0.0)
-		
+
 		# Normalize intensity
 		result["intensity"] = abs(result["score"])
-		
+
 		# Validate label
 		valid_labels = [label.value for label in SentimentLabel]
 		if result["label"] not in valid_labels:
@@ -201,7 +201,7 @@ class LLMSentimentAnalyzer:
 				result["label"] = SentimentLabel.NEGATIVE.value
 			else:
 				result["label"] = SentimentLabel.VERY_NEGATIVE.value
-		
+
 		return result
 
 # Singleton pattern for efficient reuse
@@ -217,24 +217,24 @@ def get_analyzer(api_key=None):
 def analyze_sentiment(text: str, speaker_id: Optional[str] = None, context_window: Optional[List[str]] = None, api_key: Optional[str] = None, verbose: bool = True) -> Dict:
 	"""
 	Analyze the sentiment of the given text using the singleton LLM analyzer.
-	
+
 	Args:
 		text: The text to analyze
 		speaker_id: Optional speaker identifier for personalized analysis
 		context_window: Optional list of previous utterances for context
 		api_key: Optional OpenAI API key
 		verbose: Whether to print formatted output (default: True)
-	
+
 	Returns:
 		dict: Analysis results
 	"""
 	try:
 		analyzer = get_analyzer(api_key=api_key)
 		result = analyzer.analyze(text, speaker_id, context_window)
-		
+
 		if verbose:
 			format_sentiment_result(result)
-		
+
 		return result
 	except Exception as e:
 		if verbose:

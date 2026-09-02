@@ -1676,7 +1676,7 @@ class HopesSorrowsApp {
             body = `Your expression appears balanced, containing a mix of different feelings without a single dominant theme. This points to a multifaceted emotional state. `;
         }
         
-        body += `The AI detected ${emotionCategories.length} distinct emotional states, indicating a rich and varied inner world during this brief recording.`;
+        body += `The analyzer detected ${emotionCategories.length} distinct emotional states, indicating a rich and varied inner world in this reflection.`;
 
         return `<h4>${title}</h4><p>${body}</p>`;
     }
@@ -1944,4 +1944,4 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // Export for global access
-window.HopesSorrowsApp = HopesSorrowsApp; 
+window.HopesSorrowsApp = HopesSorrowsApp;
