@@ -1,5 +1,6 @@
 from flask import Flask, render_template, request, jsonify
 from flask_socketio import SocketIO, emit
+from werkzeug.middleware.proxy_fix import ProxyFix
 import os
 import sys
 import tempfile
@@ -16,6 +17,7 @@ from ...data.db_manager import DatabaseManager
 from ...data.models import AnalyzerType
 from ...analysis.audio.assembyai import analyze_audio
 from ...analysis.sentiment.local_analyzer import analyze_sentiment_local
+from .rate_limit import RateLimiter
 from ...core.config import get_config
 
 def convert_to_serializable(obj):
@@ -48,6 +50,9 @@ def create_app():
     config = get_config()
 
     app.config['SECRET_KEY'] = config.get('SECRET_KEY')
+    if config.get('TRUST_PROXY'):
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+    limiter = RateLimiter(config.get('RATE_LIMIT_PER_HOUR'))
     socketio = SocketIO(app, cors_allowed_origins=config.get('CORS_ALLOWED_ORIGINS'))
 
     # Configure database
@@ -95,6 +100,7 @@ def create_app():
         })
 
     @app.route('/api/analyze_text', methods=['POST'])
+    @limiter.limit_route
     def analyze_text():
         """Analyze a typed reflection locally and persist it for visualization."""
         payload = request.get_json(silent=True) or {}
@@ -220,6 +226,7 @@ def create_app():
             }), 500
 
     @app.route('/upload_audio', methods=['POST'])
+    @limiter.limit_route
     def upload_audio():
         """Handle audio file upload and process sentiment analysis."""
         # Import datetime at the top to avoid issues
@@ -415,6 +422,7 @@ def create_app():
         emit('recording_progress', data, broadcast=True)
 
     @app.route('/api/llm_status')
+    @limiter.limit_route
     def llm_status():
         """Check if LLM analysis is available and working."""
         try:
@@ -464,6 +472,7 @@ def create_app():
             })
 
     @app.route('/api/reanalyze_with_llm', methods=['POST'])
+    @limiter.limit_route
     def reanalyze_with_llm():
         """Re-analyze existing transcriptions with LLM for enhanced results."""
         try:
