@@ -3,6 +3,7 @@ Configuration management for Hopes & Sorrows application.
 """
 
 import os
+import secrets
 from pathlib import Path
 from dotenv import load_dotenv
 from typing import Dict, Any, Optional
@@ -38,10 +39,12 @@ class Config:
             'DATABASE_URL': os.getenv('DATABASE_URL', 'sqlite:///data/databases/sentiment_analysis.db'),
 
             # Flask/Web
-            'FLASK_ENV': os.getenv('FLASK_ENV', 'development'),
-            'FLASK_HOST': os.getenv('FLASK_HOST', '0.0.0.0'),
+            'FLASK_ENV': os.getenv('FLASK_ENV', 'production'),
+            'FLASK_HOST': os.getenv('FLASK_HOST', '127.0.0.1'),
             'FLASK_PORT': int(os.getenv('FLASK_PORT', 8080)),
-            'SECRET_KEY': os.getenv('SECRET_KEY', 'hopes-and-sorrows-secret-key'),
+            'SECRET_KEY': os.getenv('SECRET_KEY') or secrets.token_hex(32),
+            # Comma-separated origins allowed to open Socket.IO connections (default: same origin only)
+            'CORS_ALLOWED_ORIGINS': [o.strip() for o in os.getenv('CORS_ALLOWED_ORIGINS', '').split(',') if o.strip()] or None,
 
             # Feature flags. The fast local analyzer keeps the demo usable
             # without downloading a large model or configuring paid services.

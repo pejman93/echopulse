@@ -97,7 +97,7 @@ Important settings:
 - `ENABLE_TRANSFORMER_MODEL`: `false` by default for fast startup
 - `ENABLE_LLM`: `false` by default
 - `DATABASE_URL`: SQLite database location
-- `SECRET_KEY`: replace with a random value before public deployment
+- `SECRET_KEY`: set a long random value in production (random per start if unset)
 
 ## Important source locations
 

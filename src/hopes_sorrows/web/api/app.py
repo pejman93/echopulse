@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, jsonify, send_file
+from flask import Flask, render_template, request, jsonify
 from flask_socketio import SocketIO, emit
 import os
 import sys
@@ -48,7 +48,7 @@ def create_app():
     config = get_config()
 
     app.config['SECRET_KEY'] = config.get('SECRET_KEY')
-    socketio = SocketIO(app, cors_allowed_origins="*")
+    socketio = SocketIO(app, cors_allowed_origins=config.get('CORS_ALLOWED_ORIGINS'))
 
     # Configure database
     db_manager = DatabaseManager(config.get_database_url())
@@ -137,15 +137,11 @@ def create_app():
         }
         return jsonify({'success': True, 'blobs': [blob], 'mode': 'local_demo'})
 
-    @app.route('/debug')
-    def debug():
-        """Debug page for testing GLSL visualization"""
-        return render_template('debug.html')
-
-    @app.route('/test')
-    def test():
-        """Simple test page for debugging initialization issues"""
-        return send_file('test_simple.html')
+    if config.get('FLASK_ENV') == 'development':
+        @app.route('/debug')
+        def debug():
+            """Debug page for testing GLSL visualization"""
+            return render_template('debug.html')
 
     @app.route('/api/get_all_blobs')
     def get_all_blobs():
@@ -596,5 +592,6 @@ if __name__ == '__main__':
         app,
         debug=config.get('FLASK_ENV') == 'development',
         host=config.get('FLASK_HOST'),
-        port=config.get('FLASK_PORT')
+        port=config.get('FLASK_PORT'),
+        allow_unsafe_werkzeug=True
     )

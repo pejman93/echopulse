@@ -33,7 +33,8 @@ def main():
             app,
             host=config.get('FLASK_HOST'),
             port=config.get('FLASK_PORT'),
-            debug=config.get('FLASK_ENV') == 'development'
+            debug=config.get('FLASK_ENV') == 'development',
+            allow_unsafe_werkzeug=True
         )
     except KeyboardInterrupt:
         print("\n👋 Shutting down gracefully...")
