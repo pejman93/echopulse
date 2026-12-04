@@ -35,7 +35,8 @@ def run_web_app():
         app,
         host=config.get('FLASK_HOST'),
         port=config.get('FLASK_PORT'),
-        debug=config.get('FLASK_ENV') == 'development'
+        debug=config.get('FLASK_ENV') == 'development',
+        allow_unsafe_werkzeug=True
     )
 
 def run_cli_analysis():
