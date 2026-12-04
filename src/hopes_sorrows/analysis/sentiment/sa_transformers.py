@@ -1,5 +1,3 @@
-import torch
-from transformers import AutoModelForSequenceClassification, AutoTokenizer
 from enum import Enum
 from typing import Dict, Optional, List
 from .advanced_classifier import AdvancedHopeSorrowClassifier, EmotionCategory, ClassificationResult
@@ -49,6 +47,10 @@ class SentimentAnalyzer:
 	def __init__(self, model_name=None):
 		"""Initialize the sentiment analyzer with a pre-trained model."""
 		self.model_name = model_name or Config.SENTIMENT_MODEL
+		# Heavy ML dependencies are imported lazily (see requirements-ml.txt)
+		import torch
+		from transformers import AutoModelForSequenceClassification, AutoTokenizer
+		self._torch = torch
 		self.device = "cuda" if torch.cuda.is_available() else "cpu"
 		
 		print(f"Loading sentiment model: {self.model_name}")
@@ -114,11 +116,11 @@ class SentimentAnalyzer:
 		inputs = {key: val.to(self.device) for key, val in inputs.items()}
 		
 		# Get model prediction
-		with torch.no_grad():
+		with self._torch.no_grad():
 			outputs = self.model(**inputs)
 			
 		# Convert logits to probabilities
-		probs = torch.nn.functional.softmax(outputs.logits, dim=-1)
+		probs = self._torch.nn.functional.softmax(outputs.logits, dim=-1)
 		probs = probs.cpu().numpy()[0]
 		
 		# For j-hartmann/emotion-english-distilroberta-base:
