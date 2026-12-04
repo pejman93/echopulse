@@ -45,7 +45,8 @@ psychological diagnoses.
   network AI calls are required. Supported browsers can also transcribe a short
   voice reflection through their built-in speech-recognition service.
 - **Voice mode — requires AssemblyAI.** Add `ASSEMBLYAI_API_KEY` to `.env`.
-- **Transformer enhancement — optional.** Set `ENABLE_TRANSFORMER_MODEL=true`.
+- **Transformer enhancement — optional.** Run `pip install -r requirements-ml.txt`
+  and set `ENABLE_TRANSFORMER_MODEL=true`.
   The first analysis downloads a large Hugging Face model.
 - **OpenAI enhancement — optional.** Add `OPENAI_API_KEY` and set
   `ENABLE_LLM=true`.

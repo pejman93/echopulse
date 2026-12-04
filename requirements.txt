@@ -3,10 +3,8 @@ flask>=3.1,<4
 flask-socketio>=5.5,<6
 gunicorn>=23,<27
 
-# AI and Machine Learning
+# AI services (optional local ML model: requirements-ml.txt)
 assemblyai>=0.44,<2
-transformers>=4.48,<6
-torch>=2.5,<3
 openai>=1,<4
 numpy>=2,<3
 
