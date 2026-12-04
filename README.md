@@ -114,12 +114,27 @@ tests/                       # Repeatable automated tests
 scripts/                     # Setup and local run commands
 ```
 
+## Deploy on Railway
+
+The repository includes a `Dockerfile` and `railway.json`, so Railway builds it
+automatically.
+
+1. In Railway, create a project from this GitHub repository.
+2. Add a **Volume** to the service, mounted at `/app/data`, so the database
+   survives redeploys.
+3. Under **Variables**, add `SECRET_KEY` (a long random string) and, for voice
+   mode, `ASSEMBLYAI_API_KEY`. Optional: `OPENAI_API_KEY` with `ENABLE_LLM=true`,
+   and `RATE_LIMIT_PER_HOUR` (default 20).
+4. Under **Settings → Networking**, add a custom domain such as
+   `echopulse.example.com`, then create the CNAME record Railway shows at your
+   DNS provider. Railway issues the HTTPS certificate.
+
 ## Deployment notes
 
 The production entry point is `wsgi:app`. A conventional Gunicorn command is:
 
 ```bash
-gunicorn --worker-class gthread --threads 8 --bind 0.0.0.0:$PORT wsgi:app
+gunicorn --worker-class gthread --workers 1 --threads 16 --bind 0.0.0.0:$PORT wsgi:app
 ```
 
 A public deployment needs:

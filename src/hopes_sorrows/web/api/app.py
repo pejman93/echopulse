@@ -56,6 +56,7 @@ def create_app():
     socketio = SocketIO(app, cors_allowed_origins=config.get('CORS_ALLOWED_ORIGINS'))
 
     # Configure database
+    config.ensure_directories()
     db_manager = DatabaseManager(config.get_database_url())
 
     # Store instances in app context

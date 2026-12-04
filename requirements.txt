@@ -1,6 +1,7 @@
 # Core web application
 flask>=3.1,<4
 flask-socketio>=5.5,<6
+simple-websocket>=1,<2
 gunicorn>=23,<27
 
 # AI services (optional local ML model: requirements-ml.txt)
