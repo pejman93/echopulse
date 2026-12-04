@@ -66,3 +66,17 @@ def test_voice_upload_explains_missing_configuration(client):
     )
     assert response.status_code == 503
     assert response.get_json()["status"] == "configuration_error"
+
+
+def test_costly_endpoints_are_rate_limited(tmp_path, monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", f"sqlite:///{tmp_path / 'test.db'}")
+    monkeypatch.setenv("RATE_LIMIT_PER_HOUR", "2")
+    from hopes_sorrows.core import config as config_module
+    config_module._config = None
+
+    client = create_app().test_client()
+    codes = [
+        client.post("/api/analyze_text", json={"text": "I feel hopeful today"}).status_code
+        for _ in range(3)
+    ]
+    assert codes == [200, 200, 429]

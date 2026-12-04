@@ -50,6 +50,10 @@ class Config:
             # without downloading a large model or configuring paid services.
             'ENABLE_TRANSFORMER_MODEL': os.getenv('ENABLE_TRANSFORMER_MODEL', 'false').lower() == 'true',
             'ENABLE_LLM': os.getenv('ENABLE_LLM', 'false').lower() == 'true',
+            # Max calls per client per hour to endpoints that cost money (0 disables)
+            'RATE_LIMIT_PER_HOUR': int(os.getenv('RATE_LIMIT_PER_HOUR', '20')),
+            # Set when running behind a reverse proxy (e.g. Railway) so client IPs are correct
+            'TRUST_PROXY': os.getenv('TRUST_PROXY', 'false').lower() == 'true',
             'MAX_UPLOAD_BYTES': int(os.getenv('MAX_UPLOAD_BYTES', str(25 * 1024 * 1024))),
 
             # Model Configuration
