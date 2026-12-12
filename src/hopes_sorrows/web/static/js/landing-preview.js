@@ -8,10 +8,10 @@ class LandingPreview {
         
         // Color palettes matching the main visualizer
         this.emotionColors = {
-            hope: { primary: '#FFD700', particles: '#FFFF8D' },
-            sorrow: { primary: '#4A90E2', particles: '#BBDEFB' },
-            transformative: { primary: '#9B59B6', particles: '#E1BEE7' },
-            ambivalent: { primary: '#E74C3C', particles: '#FFCDD2' },
+            hope: { primary: '#FFD93D', particles: '#FFF1A8' },
+            sorrow: { primary: '#6B73FF', particles: '#C5C9FF' },
+            transformative: { primary: '#FF9500', particles: '#FFD699' },
+            ambivalent: { primary: '#CC8BDB', particles: '#EED5F4' },
             reflective_neutral: { primary: '#95A5A6', particles: '#ECEFF1' }
         };
         
@@ -28,7 +28,8 @@ class LandingPreview {
             self.p = p;
             
             p.setup = () => {
-                const canvas = p.createCanvas(400, 300);
+                // Fill the whole preview frame instead of a fixed 400x300 box
+                const canvas = p.createCanvas(container.clientWidth || 400, container.clientHeight || 300);
                 canvas.parent('preview-animation');
                 p.colorMode(p.RGB, 255, 255, 255, 1);
                 
@@ -39,6 +40,10 @@ class LandingPreview {
             
             p.draw = () => {
                 self.drawPreview();
+            };
+
+            p.windowResized = () => {
+                p.resizeCanvas(container.clientWidth || p.width, container.clientHeight || p.height);
             };
         });
     }
@@ -51,8 +56,8 @@ class LandingPreview {
             
             this.blobs.push({
                 position: this.p.createVector(
-                    this.p.random(50, 350),
-                    this.p.random(50, 250)
+                    this.p.random(50, this.p.width - 50),
+                    this.p.random(50, this.p.height - 50)
                 ),
                 velocity: this.p.createVector(
                     this.p.random(-0.5, 0.5),
@@ -74,8 +79,8 @@ class LandingPreview {
             
             this.particles.push({
                 position: this.p.createVector(
-                    this.p.random(0, 400),
-                    this.p.random(0, 300)
+                    this.p.random(0, this.p.width),
+                    this.p.random(0, this.p.height)
                 ),
                 velocity: this.p.createVector(
                     this.p.random(-1, 1),
@@ -139,10 +144,10 @@ class LandingPreview {
             particle.twinkle += 0.05;
             
             // Wrap around edges
-            if (particle.position.x < 0) particle.position.x = 400;
-            if (particle.position.x > 400) particle.position.x = 0;
-            if (particle.position.y < 0) particle.position.y = 300;
-            if (particle.position.y > 300) particle.position.y = 0;
+            if (particle.position.x < 0) particle.position.x = this.p.width;
+            if (particle.position.x > this.p.width) particle.position.x = 0;
+            if (particle.position.y < 0) particle.position.y = this.p.height;
+            if (particle.position.y > this.p.height) particle.position.y = 0;
         }
     }
     
@@ -170,10 +175,10 @@ class LandingPreview {
             blob.position.add(blob.velocity);
             
             // Boundary wrapping
-            if (blob.position.x < -50) blob.position.x = 450;
-            if (blob.position.x > 450) blob.position.x = -50;
-            if (blob.position.y < -50) blob.position.y = 350;
-            if (blob.position.y > 350) blob.position.y = -50;
+            if (blob.position.x < -50) blob.position.x = this.p.width + 50;
+            if (blob.position.x > this.p.width + 50) blob.position.x = -50;
+            if (blob.position.y < -50) blob.position.y = this.p.height + 50;
+            if (blob.position.y > this.p.height + 50) blob.position.y = -50;
             
             blob.age += 0.02;
         }

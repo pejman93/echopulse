@@ -47,8 +47,8 @@ class HopesSorrowsApp {
                 sub: 'Understanding your emotions'
             },
             complete: {
-                main: '✨ Analysis Complete!',
-                sub: '🎉 Your emotions have been captured!'
+                main: 'Analysis Complete',
+                sub: 'Your words have been heard.'
             },
             error: {
                 main: 'Something went wrong',
@@ -1073,7 +1073,7 @@ class HopesSorrowsApp {
         indicator.className = 'new-blob-indicator';
         indicator.innerHTML = `
             <div class="indicator-content">
-                <div class="indicator-icon">✨</div>
+                <div class="indicator-icon"><svg class="ep-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons.svg#bloom"></use></svg></div>
                 <div class="indicator-text">+${count} new emotion${count > 1 ? 's' : ''}</div>
             </div>
         `;
@@ -1568,7 +1568,7 @@ class HopesSorrowsApp {
         
         const blobCount = data.blobs ? data.blobs.length : 0;
         notification.innerHTML = `
-            <div style="font-size: 24px; margin-bottom: 15px;">✨ Analysis Complete!</div>
+            <div style="font-size: 24px; margin-bottom: 15px;">Analysis Complete</div>
             <div style="font-size: 16px; margin-bottom: 20px;">
                 ${blobCount} emotion${blobCount !== 1 ? 's' : ''} captured and added to your landscape
             </div>

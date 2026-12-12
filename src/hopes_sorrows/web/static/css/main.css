@@ -25,25 +25,25 @@
     --nav-height: 70px;
 
     /* Emotion Categories - Harmonious Color Palette */
-    --hope-primary: #ffd700;     /* Golden yellow */
+    --hope-primary: #ffd93d;     /* Warm yellow */
     --hope-secondary: #ffeb3b;   /* Bright yellow */
     --hope-tertiary: #fff176;    /* Light yellow */
-    --hope-glow: rgba(255, 215, 0, 0.4);
+    --hope-glow: rgba(255, 217, 61, 0.4);
 
-    --sorrow-primary: #4a90e2;   /* Deep blue */
+    --sorrow-primary: #6b73ff;   /* Soft blue */
     --sorrow-secondary: #6ba3f5; /* Medium blue */
     --sorrow-tertiary: #8bb6f7;  /* Light blue */
-    --sorrow-glow: rgba(74, 144, 226, 0.4);
+    --sorrow-glow: rgba(107, 115, 255, 0.4);
 
-    --transformative-primary: #9b59b6;  /* Purple */
+    --transformative-primary: #ff9500;  /* Orange */
     --transformative-secondary: #af7ac5; /* Light purple */
     --transformative-tertiary: #c39bd3;  /* Very light purple */
-    --transformative-glow: rgba(155, 89, 182, 0.4);
+    --transformative-glow: rgba(255, 149, 0, 0.4);
 
-    --ambivalent-primary: #e74c3c;    /* Red */
+    --ambivalent-primary: #cc8bdb;    /* Soft violet */
     --ambivalent-secondary: #ec7063;  /* Light red */
     --ambivalent-tertiary: #f1948a;   /* Very light red */
-    --ambivalent-glow: rgba(231, 76, 60, 0.4);
+    --ambivalent-glow: rgba(204, 139, 219, 0.4);
 
     --reflective-primary: #95a5a6;   /* Gray */
     --reflective-secondary: #aab7b8; /* Light gray */
@@ -323,9 +323,10 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .hero-container {
-    max-width: 1400px;
+    width: 100%;
+    max-width: 1200px;
     margin: 0 auto;
-    padding: 0 2rem;
+    padding: 0 var(--spacing-md);
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 4rem;
@@ -336,6 +337,22 @@ h1, h2, h3, h4, h5, h6 {
 
 .hero-content {
     animation: fadeInUp 1s ease-out;
+}
+
+@media (max-width: 900px) {
+    .hero {
+        min-height: auto;
+        padding: calc(var(--nav-height) + var(--spacing-md)) 0 var(--spacing-lg);
+    }
+
+    .hero-container {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--spacing-md);
+    }
+
+    #preview-animation {
+        height: 300px;
+    }
 }
 
 .hero-subtitle {
@@ -381,6 +398,12 @@ h1, h2, h3, h4, h5, h6 {
     overflow: hidden;
 }
 
+#preview-animation canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+}
+
 .visual-description {
     text-align: center;
     margin-top: 1rem;
@@ -390,23 +413,9 @@ h1, h2, h3, h4, h5, h6 {
 
 .visual-description p {
     font-size: 1rem;
-    color: rgba(255, 255, 255, 0.9);
+    color: var(--text-secondary);
     font-style: italic;
     margin: 0;
-    text-shadow:
-        0 1px 3px rgba(0, 0, 0, 0.8),
-        0 2px 8px rgba(0, 0, 0, 0.4);
-    animation: floatingText 4s ease-in-out infinite;
-    background: linear-gradient(135deg,
-        rgba(255, 255, 255, 0.95) 0%,
-        rgba(255, 215, 0, 0.8) 30%,
-        rgba(138, 43, 226, 0.8) 70%,
-        rgba(255, 255, 255, 0.95) 100%);
-    background-size: 200% 200%;
-    background-clip: text;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    animation: floatingText 4s ease-in-out infinite, gradientShift 8s ease-in-out infinite;
 }
 
 @keyframes floatingText {
@@ -433,13 +442,25 @@ h1, h2, h3, h4, h5, h6 {
 
 .features-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: var(--spacing-lg);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--spacing-sm);
+}
+
+@media (max-width: 1024px) {
+    .features-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .features-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 
 .feature-card {
     background: var(--bg-dark-tertiary);
-    padding: var(--spacing-lg);
+    padding: var(--spacing-md) var(--spacing-sm);
     border-radius: 16px;
     border: 1px solid var(--border-subtle);
     text-align: center;
@@ -2796,4 +2817,139 @@ h1, h2, h3, h4, h5, h6 {
 .blob-info-toggle:hover .toggle-icon {
     color: rgba(102, 204, 179, 1) !important;
     transform: scale(1.1) !important;
+}
+
+/* ========================================
+   LINE ICONS
+   ======================================== */
+
+.ep-icon {
+    display: inline-block;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vertical-align: middle;
+    overflow: visible;
+}
+
+.feature-icon,
+.tech-icon,
+.stat-icon,
+.error-icon,
+.analysis-header .sparkle-icon,
+.metric-card .metric-icon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 0;
+    line-height: 0;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.feature-icon { margin-bottom: var(--spacing-md); }
+.tech-icon { margin-bottom: 1rem; }
+.stat-icon { margin-bottom: 0.75rem; }
+.metric-card .metric-icon { margin-bottom: 0.4rem; }
+.analysis-header .sparkle-icon { margin-bottom: 0.5rem; color: rgba(102, 204, 179, 0.95); }
+
+.section-icon {
+    min-width: 0;
+    width: auto;
+    height: auto;
+    background: none;
+    border: none;
+    box-shadow: none;
+    border-radius: 0;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.feed-icon { color: rgba(255, 255, 255, 0.85); }
+
+.content-text h3 .ep-icon {
+    margin-right: 0.5rem;
+    color: rgba(255, 255, 255, 0.85);
+    vertical-align: -0.2em;
+}
+
+/* Emotions button on Experience: always readable */
+.blob-info-toggle {
+    max-width: none !important;
+    padding: 12px 18px 12px 14px !important;
+    gap: 10px !important;
+}
+
+.blob-info-toggle:hover {
+    max-width: none !important;
+}
+
+.blob-info-toggle .toggle-content {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.blob-info-toggle .toggle-icon {
+    display: flex !important;
+    color: rgba(255, 255, 255, 0.9) !important;
+    transform: none !important;
+}
+
+.blob-info-toggle .toggle-label {
+    opacity: 1 !important;
+    font-size: 12px !important;
+    letter-spacing: 1px !important;
+}
+
+.blob-info-toggle:hover .toggle-icon {
+    color: rgba(102, 204, 179, 1) !important;
+}
+
+/* About: emotion categories box */
+.visual-description .emotion-categories {
+    text-align: left;
+}
+
+.emotion-categories .category-item {
+    align-items: flex-start;
+}
+
+.emotion-categories .category-dot {
+    flex-shrink: 0;
+    margin-top: 0.3rem;
+}
+
+.emotion-categories .category-item strong {
+    display: block;
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.visual-description .emotion-categories .category-item p {
+    font-style: normal;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    margin: 0.15rem 0 0;
+}
+
+.visual-description h3 {
+    text-align: left;
+}
+
+/* Statistics: room under headings */
+.stats-page .content-text h3 {
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+    text-align: left;
+}
+
+.stats-page .content-text p {
+    text-align: left;
+}
+
+.stats-page .section-title {
+    text-align: left;
+    margin: 0 0 1.5rem;
 }

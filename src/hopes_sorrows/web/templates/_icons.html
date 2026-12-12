@@ -1,0 +1,4 @@
+{# Line icon from static/icons.svg. Usage: {% from "_icons.html" import icon %} {{ icon('mic', 32) }} #}
+{% macro icon(name, size=28) -%}
+<svg class="ep-icon" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="{{ url_for('static', filename='icons.svg') }}#{{ name }}"></use></svg>
+{%- endmacro %}

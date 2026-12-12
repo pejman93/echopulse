@@ -1,3 +1,4 @@
+{% from "_icons.html" import icon %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -16,7 +17,7 @@
     <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='favicon-16x16.png') }}">
     <link rel="apple-touch-icon" href="{{ url_for('static', filename='galaxy.png') }}">
 
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <script src="{{ url_for('static', filename='js/anime.min.js') }}"></script>
 </head>
 <body class="stats-page">
@@ -48,42 +49,42 @@
         <section class="overview-section">
             <div class="overview-grid">
                 <div class="stat-card">
-                    <div class="stat-icon">🌌</div>
+                    <div class="stat-icon">{{ icon('stars', 30) }}</div>
                     <div class="stat-number" id="total-voices">0</div>
                     <div class="stat-label">Total Voices Shared</div>
                     <div class="stat-sublabel">Emotional expressions captured</div>
                 </div>
 
                 <div class="stat-card hope">
-                    <div class="stat-icon">✨</div>
+                    <div class="stat-icon">{{ icon('sun', 30) }}</div>
                     <div class="stat-number" id="hope-count">0</div>
                     <div class="stat-label">Hope</div>
                     <div class="stat-sublabel">Rising with optimism</div>
                 </div>
 
                 <div class="stat-card sorrow">
-                    <div class="stat-icon">💙</div>
+                    <div class="stat-icon">{{ icon('drop', 30) }}</div>
                     <div class="stat-number" id="sorrow-count">0</div>
                     <div class="stat-label">Sorrow</div>
                     <div class="stat-sublabel">Finding solace in depths</div>
                 </div>
 
                 <div class="stat-card transformative">
-                    <div class="stat-icon">🔥</div>
+                    <div class="stat-icon">{{ icon('sprout', 30) }}</div>
                     <div class="stat-number" id="transformative-count">0</div>
                     <div class="stat-label">Transformative</div>
                     <div class="stat-sublabel">Evolving and changing</div>
                 </div>
 
                 <div class="stat-card ambivalent">
-                    <div class="stat-icon">⚖️</div>
+                    <div class="stat-icon">{{ icon('both', 30) }}</div>
                     <div class="stat-number" id="ambivalent-count">0</div>
                     <div class="stat-label">Ambivalent</div>
                     <div class="stat-sublabel">Complex inner patterns</div>
                 </div>
 
                 <div class="stat-card reflective">
-                    <div class="stat-icon">🤔</div>
+                    <div class="stat-icon">{{ icon('moon', 30) }}</div>
                     <div class="stat-number" id="reflective-count">0</div>
                     <div class="stat-label">Reflective</div>
                     <div class="stat-sublabel">Thoughtful contemplation</div>
@@ -100,20 +101,20 @@
                     Each voice contributes to a growing understanding of how we collectively experience and process emotions.
                 </p>
 
-                <h3>🌡️ Emotional Climate Patterns</h3>
+                <h3>{{ icon('pulse', 22) }} Emotional Climate Patterns</h3>
                 <p>
                     Notice how emotions shift throughout days and seasons. <strong>Hope tends to rise in mornings</strong>,
                     while reflection deepens in evening hours. These patterns reveal the natural rhythms of human experience.
                 </p>
 
-                <h3>🤝 Social Dynamics of Emotion</h3>
+                <h3>{{ icon('stars', 22) }} Social Dynamics of Emotion</h3>
                 <p>
                     Watch how similar emotions cluster together, creating support networks. When someone shares sorrow,
                     others find comfort in knowing they're not alone. <strong>Every emotion creates ripples</strong> that
                     extend far beyond the individual moment.
                 </p>
 
-                <h3>📈 Recent Patterns</h3>
+                <h3>{{ icon('wave', 22) }} Recent Patterns</h3>
                 <p>
                     Our emotional landscape evolves continuously. Seasonal changes, global events, and shared experiences
                     all influence the collective emotional climate, making each day's emotional constellation unique.
@@ -250,7 +251,7 @@
                         <h3>Recent Emotional Expressions</h3>
                         <div class="feed-container" id="live-feed-container">
                             <div class="feed-item welcome">
-                                <div class="feed-icon">🌟</div>
+                                <div class="feed-icon">{{ icon('stars', 20) }}</div>
                                 <div class="feed-content">
                                     <div class="feed-text">Welcome to the Emotional Observatory! Share your voice to see real-time updates here.</div>
                                     <div class="feed-time">Just now</div>

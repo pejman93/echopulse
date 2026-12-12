@@ -1,3 +1,17 @@
+
+
+const EP_ICON_NAMES = {
+    hope: 'sun',
+    sorrow: 'drop',
+    transformative: 'sprout',
+    ambivalent: 'both',
+    reflective_neutral: 'moon'
+};
+
+function epIcon(name, size = 18) {
+    return `<svg class="ep-icon" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons.svg#${name}"></use></svg>`;
+}
+
 // Statistics Dashboard
 class StatsDashboard {
     constructor() {
@@ -501,20 +515,13 @@ class StatsDashboard {
         const feedItem = document.createElement('div');
         feedItem.className = `feed-item ${type}`;
 
-        let icon = '📊';
+        let icon = epIcon('wave');
         if (type === 'blob') {
-            const icons = {
-                hope: '✨',
-                sorrow: '💙',
-                transformative: '🔥',
-                ambivalent: '⚖️',
-                reflective_neutral: '🤔'
-            };
-            icon = icons[category] || '💭';
+            icon = epIcon(EP_ICON_NAMES[category] || 'stars');
         } else if (type === 'system') {
-            icon = '🔄';
+            icon = epIcon('pulse');
         } else if (type === 'error') {
-            icon = '⚠️';
+            icon = epIcon('alert');
         }
 
         feedItem.innerHTML = `
@@ -733,7 +740,7 @@ class StatsDashboard {
 
         feedGrid.innerHTML = recentEmotions.map(item => `
             <div class="feed-item">
-                <div class="feed-icon" style="background: ${this.getEmotionColor(item.emotion)};">
+                <div class="feed-icon" style="border: 1px solid ${this.getEmotionColor(item.emotion)};">
                     ${this.getEmotionIcon(item.emotion)}
                 </div>
                 <div class="feed-content">
@@ -789,14 +796,7 @@ class StatsDashboard {
      * Get emotion icon
      */
     getEmotionIcon(emotion) {
-        const icons = {
-            hope: '✨',
-            sorrow: '💙',
-            transformative: '🔥',
-            ambivalent: '⚖️',
-            reflective_neutral: '🤔'
-        };
-        return icons[emotion] || '🌟';
+        return epIcon(EP_ICON_NAMES[emotion] || 'stars');
     }
 
     /**
