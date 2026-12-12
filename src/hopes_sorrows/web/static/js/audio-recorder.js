@@ -314,7 +314,7 @@ class AudioRecorder {
         }
         
         // Update status and start visual effects
-        this.updateStatus('🎤 Recording your voice...', 'Share your thoughts and feelings freely');
+        this.updateStatus('Recording your voice...', 'Share your thoughts and feelings freely');
         this.startRecordingVisualEffects();
     }
     
@@ -799,7 +799,7 @@ class AudioRecorder {
         
         const blobCount = result.blobs ? result.blobs.length : 0;
         notification.innerHTML = `
-            <div style="font-size: 24px; margin-bottom: 15px;">✅ Recording Processed!</div>
+            <div style="font-size: 24px; margin-bottom: 15px;">Recording Processed</div>
             <div style="font-size: 16px; margin-bottom: 20px;">
                 ${blobCount} emotion${blobCount !== 1 ? 's' : ''} analyzed and ready to view
             </div>

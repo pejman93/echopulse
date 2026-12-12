@@ -1,3 +1,4 @@
+{% from "_icons.html" import icon %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -47,11 +48,9 @@
                 </p>
                 <div class="hero-actions">
                     <a href="/app" class="btn btn-primary">
-                        <span class="btn-icon">🎤</span>
                         Start Your Journey
                     </a>
                     <a href="/info" class="btn btn-secondary">
-                        <span class="btn-icon">ℹ️</span>
                         Learn More
                     </a>
                 </div>
@@ -73,22 +72,22 @@
             <h2 class="features-title">How It Works</h2>
             <div class="features-grid">
                 <div class="feature-card">
-                    <div class="feature-icon">🎙️</div>
+                    <div class="feature-icon">{{ icon('mic', 34) }}</div>
                     <h3>Share Your Voice</h3>
                     <p>Record up to 44 seconds of your thoughts, feelings, or experiences.</p>
                 </div>
                 <div class="feature-card">
-                    <div class="feature-icon">🧠</div>
+                    <div class="feature-icon">{{ icon('wave', 34) }}</div>
                     <h3>AI Analysis</h3>
                     <p>Advanced sentiment analysis categorizes your emotions with nuanced understanding.</p>
                 </div>
                 <div class="feature-card">
-                    <div class="feature-icon">🎨</div>
+                    <div class="feature-icon">{{ icon('bloom', 34) }}</div>
                     <h3>Visual Poetry</h3>
                     <p>Your emotions transform into organic, flowing shapes that interact and evolve.</p>
                 </div>
                 <div class="feature-card">
-                    <div class="feature-icon">🌊</div>
+                    <div class="feature-icon">{{ icon('stars', 34) }}</div>
                     <h3>Collective Experience</h3>
                     <p>Similar emotions gravitate toward each other, creating a living tapestry of human feeling.</p>
                 </div>
@@ -102,7 +101,6 @@
             <h2 class="cta-title">Ready to add your voice to the symphony?</h2>
             <p class="cta-subtitle">Join others in creating a beautiful visualization of human emotion</p>
             <a href="/app" class="btn btn-large btn-primary">
-                <span class="btn-icon">✨</span>
                 Begin Recording
             </a>
         </div>

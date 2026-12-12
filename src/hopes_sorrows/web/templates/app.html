@@ -1,3 +1,4 @@
+{% from "_icons.html" import icon %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -46,7 +47,7 @@
         <!-- Blob Info Toggle Button -->
         <button id="blob-info-toggle" class="blob-info-toggle" title="Toggle Emotion Categories">
             <div class="toggle-content">
-                <div class="toggle-icon">🎭</div>
+                <div class="toggle-icon">{{ icon('legend', 22) }}</div>
                 <div class="toggle-label">EMOTIONS</div>
             </div>
         </button>
@@ -105,7 +106,7 @@
 
                 <!-- Error Messages -->
                 <div id="error-panel" class="error-panel">
-                    <div class="error-icon">⚠️</div>
+                    <div class="error-icon">{{ icon('alert', 30) }}</div>
                     <div class="error-text"></div>
                     <button class="error-dismiss">Try Again</button>
                 </div>
@@ -159,26 +160,26 @@
         <!-- Analysis Confirmation Panel -->
         <div id="analysis-confirmation" class="analysis-confirmation-panel">
             <div class="analysis-header">
-                <span class="sparkle-icon">✨</span>
+                <span class="sparkle-icon">{{ icon('check', 36) }}</span>
                 <h2>Reflection Analysis Complete!</h2>
                 <p>Your reflection has been transformed into living art</p>
             </div>
 
             <div class="analysis-grid">
                 <div class="metric-card main-metric">
-                    <div class="metric-icon">🌈</div>
+                    <div class="metric-icon">{{ icon('bloom', 28) }}</div>
                     <div class="metric-value" id="analysis-emotions">0</div>
                     <div class="metric-label">Detected Emotions</div>
                     <div class="metric-sublabel">Unique emotional categories identified</div>
                 </div>
                 <div class="metric-card">
-                    <div class="metric-icon">🗣️</div>
+                    <div class="metric-icon">{{ icon('mic', 28) }}</div>
                     <div class="metric-value" id="analysis-utterances">0</div>
                     <div class="metric-label">Reflection Segments</div>
                     <div class="metric-sublabel">Individual emotional expressions detected</div>
                 </div>
                 <div class="metric-card">
-                    <div class="metric-icon">🎯</div>
+                    <div class="metric-icon">{{ icon('compass', 28) }}</div>
                     <div class="metric-value" id="analysis-confidence">0%</div>
                     <div class="metric-label">Analysis Confidence</div>
                     <div class="metric-sublabel">Accuracy of emotion detection</div>
@@ -196,10 +197,10 @@
 
             <div class="analysis-actions">
                 <button id="analysis-continue-btn" class="continue-btn">
-                    <span class="rocket-icon">🚀</span> Continue Exploring
+                    Continue Exploring
                 </button>
                 <button id="analysis-view-btn" class="view-btn">
-                    <span class="landscape-icon">🏞️</span> View Landscape
+                    View Landscape
                 </button>
             </div>
         </div>
