@@ -729,6 +729,27 @@ h1, h2, h3, h4, h5, h6 {
     color: var(--text-tertiary);
 }
 
+.footer-links {
+    display: flex;
+    justify-content: center;
+    gap: var(--spacing-md, 1rem);
+    margin-top: 0.5rem;
+}
+
+.footer-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.footer-link:hover,
+.footer-link:focus-visible {
+    color: var(--text-primary);
+}
+
 /* ========================================
    APP PAGE
    ======================================== */
