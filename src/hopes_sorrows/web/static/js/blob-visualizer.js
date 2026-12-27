@@ -26,11 +26,11 @@ class BlobEmotionVisualizer {
         
         // Sentiment color palettes (updated with provided color scheme)
         this.sentimentColors = {
-            hope: [1.0, 0.85, 0.24],              // #FFD93D (warm yellow)
-            sorrow: [0.42, 0.45, 1.0],            // #6B73FF (soft blue)
-            transformative: [1.0, 0.58, 0.0],     // #FF9500 (orange)
-            ambivalent: [0.8, 0.55, 0.86],        // #CC8B86 (muted rose - better for ambivalence)
-            reflective_neutral: [0.58, 0.65, 0.65] // #95A5A6 (gray)
+            hope: [1.0, 0.79, 0.29],              // #FFC94A warm gold
+            sorrow: [0.55, 0.5, 0.91],            // #8C7FE8 dusk violet
+            transformative: [1.0, 0.54, 0.24],    // #FF8A3D amber
+            ambivalent: [0.9, 0.56, 0.66],        // #E58FA8 rose
+            reflective_neutral: [0.71, 0.66, 0.6] // #B5A898 warm stone
         };
         
         // Background particles for ethereal effect
@@ -128,8 +128,11 @@ class BlobEmotionVisualizer {
                 
                 // Update and draw all elements
                 self.updateBlobPhysics();
+                self.updateRiders();
                 self.drawBackgroundParticles();
+                self.drawTrails();
                 self.drawBlobs();
+                self.drawEmbers();
                 self.drawRipples();
                 self.cleanupRipples();
                 self.drawUI();
@@ -275,6 +278,9 @@ class BlobEmotionVisualizer {
             
             // Skip physics for invisible blobs
             if (blob.opacity <= 0.01) return;
+
+            // A blob riding a line is moved by updateRiders()
+            if (blob.ride) return;
             
             // Reset acceleration for this frame
             blob.acceleration.x = 0;
@@ -304,7 +310,7 @@ class BlobEmotionVisualizer {
             
             // 5. Check collisions with other blobs
             for (let j = index + 1; j < this.blobs.length; j++) {
-                if (this.blobs[j].opacity > 0.01) {
+                if (this.blobs[j].opacity > 0.01 && !this.blobs[j].ride) {
                     this.checkCollision(blob, this.blobs[j]);
                 }
             }
@@ -364,79 +370,46 @@ class BlobEmotionVisualizer {
     }
     
     /**
-     * Draw emotion blobs with glow effects
+     * Draw emotion blobs as crisp organic shapes
      */
     drawBlobs() {
         if (!this.p5Instance) return;
         
         const p = this.p5Instance;
         
-        if (this.blobs.length > 0) {
-            console.log('🎨 Drawing', this.blobs.length, 'blobs');
-        }
-        
-        this.blobs.forEach((blob, index) => {
-            if (blob.opacity <= 0.01) {
-                console.log(`🎨 Skipping blob ${index} (opacity: ${blob.opacity})`);
-                return; // Skip invisible blobs
-            }
-            
+        const t = p.millis() * 0.00035;
+
+        this.blobs.forEach((blob) => {
+            if (blob.opacity <= 0.01) return; // Skip invisible blobs
+
             const color = this.sentimentColors[blob.category] || [1, 1, 1];
-            
-            // Create radial gradient for 3D effect
-            const gradient = p.drawingContext.createRadialGradient(
-                blob.x, blob.y, 0,
-                blob.x, blob.y, blob.size * 1.5  // Adjusted for smaller sizes
-            );
-            
-            // Gradient stops for 3D volumetric effect
-            const baseColor = `rgba(${color[0] * 255}, ${color[1] * 255}, ${color[2] * 255}`;
-            gradient.addColorStop(0, `${baseColor}, ${blob.opacity * 0.9})`); // Bright center
-            gradient.addColorStop(0.3, `${baseColor}, ${blob.opacity * 0.7})`); // Mid brightness
-            gradient.addColorStop(0.7, `${baseColor}, ${blob.opacity * 0.4})`); // Dimmer edge
-            gradient.addColorStop(1, `${baseColor}, 0)`); // Transparent edge
-            
-            // Draw outer glow (adjusted for smaller blobs)
-            p.fill(
-                color[0] * 255,
-                color[1] * 255,
-                color[2] * 255,
-                blob.opacity * 12  // Reduced opacity for subtlety
-            );
-            p.noStroke();
-            p.circle(blob.x, blob.y, blob.size * 2.5); // Reduced multiplier
-            
-            // Draw middle glow
-            p.fill(
-                color[0] * 255,
-                color[1] * 255,
-                color[2] * 255,
-                blob.opacity * 25
-            );
-            p.circle(blob.x, blob.y, blob.size * 1.8);
-            
-            // Draw inner glow with gradient
-            p.drawingContext.fillStyle = gradient;
-            p.drawingContext.beginPath();
-            p.drawingContext.arc(blob.x, blob.y, blob.size * 1.2, 0, 2 * Math.PI);
-            p.drawingContext.fill();
-            
-            // Draw blob core with enhanced gradient
-            const coreGradient = p.drawingContext.createRadialGradient(
-                blob.x - blob.size * 0.2, blob.y - blob.size * 0.2, 0,
-                blob.x, blob.y, blob.size * 0.8  // Adjusted for smaller core
-            );
-            
-            // Create more pronounced 3D effect with light source
-            coreGradient.addColorStop(0, `${baseColor}, ${blob.opacity * 1.0})`); // Highlight
-            coreGradient.addColorStop(0.4, `${baseColor}, ${blob.opacity * 0.8})`); // Mid-tone
-            coreGradient.addColorStop(1, `rgba(${color[0] * 200}, ${color[1] * 200}, ${color[2] * 200}, ${blob.opacity * 0.6})`); // Shadow
-            
-            p.drawingContext.fillStyle = coreGradient;
-            p.drawingContext.beginPath();
-            p.drawingContext.arc(blob.x, blob.y, blob.size * 0.8, 0, 2 * Math.PI);
-            p.drawingContext.fill();
-            
+            let r = color[0] * 255, g = color[1] * 255, b = color[2] * 255;
+            const dim = blob.dim || 0;     // burned out (sorrow)
+            const glow = blob.glow || 0;   // lifted (hope)
+            if (dim > 0) {
+                const k = dim * 0.75;
+                r += (118 - r) * k; g += (106 - g) * k; b += (100 - b) * k;
+            }
+            const alpha = blob.opacity * (1 - dim * 0.5);
+            const seed = this.blobSeed(blob);
+            const radius = blob.size * 0.85 * (this.hoveredBlob === blob ? 1.08 : 1) * (1 - dim * 0.14 + glow * 0.16);
+
+            // Crisp, rounded but slightly uneven outline (no glow)
+            p.push();
+            p.fill(r, g, b, alpha * 215);
+            p.stroke(Math.min(255, r + 60), Math.min(255, g + 60), Math.min(255, b + 60), alpha * 230);
+            p.strokeWeight(1.25 + glow * 1.25);
+            const points = 9;
+            p.beginShape();
+            for (let i = 0; i < points + 3; i++) {
+                const a = (i % points) / points * Math.PI * 2;
+                const n = p.noise(seed + Math.cos(a) * 0.9, seed + Math.sin(a) * 0.9, t);
+                const rr = radius * (0.82 + n * 0.36);
+                p.curveVertex(blob.x + Math.cos(a) * rr, blob.y + Math.sin(a) * rr);
+            }
+            p.endShape();
+            p.pop();
+
             // Reset fill style for other elements
             p.fill(255);
             
@@ -445,7 +418,7 @@ class BlobEmotionVisualizer {
                 p.stroke(255, 255, 255, blob.opacity * 255);
                 p.strokeWeight(2);
                 p.noFill();
-                p.circle(blob.x, blob.y, blob.size + 8); // Adjusted for smaller blobs
+                p.circle(blob.x, blob.y, radius * 2 + 14);
             }
             
             // Draw hover effect
@@ -453,7 +426,7 @@ class BlobEmotionVisualizer {
                 p.stroke(255, 255, 255, 150);
                 p.strokeWeight(1);
                 p.noFill();
-                p.circle(blob.x, blob.y, blob.size + 4);
+                p.circle(blob.x, blob.y, radius * 2 + 10);
                 
                 // Change cursor
                 p.canvas.style.cursor = 'pointer';
@@ -462,10 +435,10 @@ class BlobEmotionVisualizer {
             // Draw special highlight for new blobs (aquamarine)
             if (blob.isNewBlob && (Date.now() - blob.addedTime) < 10000) {
                 const pulseIntensity = Math.sin((Date.now() - blob.addedTime) * 0.005) * 0.5 + 0.5;
-                p.stroke(78, 205, 196, pulseIntensity * 180); // Aquamarine color
+                p.stroke(255, 236, 205, pulseIntensity * 180); // Warm white
                 p.strokeWeight(2);
                 p.noFill();
-                p.circle(blob.x, blob.y, blob.size + 10 + pulseIntensity * 3); // Smaller pulse
+                p.circle(blob.x, blob.y, radius * 2 + 16 + pulseIntensity * 4);
             }
         });
         
@@ -475,6 +448,291 @@ class BlobEmotionVisualizer {
         }
     }
     
+    /* ------------------------------------------------------------------
+     * Line riders
+     * Now and then a blob boards one of the background lines and runs
+     * along it. How it leaves depends on its feeling:
+     *   sorrow          burns out, dims and drops off the line
+     *   hope            lifts off with a bright ring; it rekindles any
+     *                   burned-out blob it passes
+     *   transformative  hops to another line on the way, then lifts off
+     *   ambivalent      turns back once, then goes either way
+     *   reflective      slows down and drifts off
+     * ------------------------------------------------------------------ */
+    updateRiders() {
+        const waves = window.EchoPulseWaves;
+        const now = performance.now();
+        const dt = Math.min(3, (now - (this.lastRiderTick || now)) / 16.7) || 1;
+        this.lastRiderTick = now;
+        if (!this.trails) { this.trails = []; this.embers = []; this.bursts = []; }
+
+        // Burned-out blobs slowly regain their colour; lifted ones settle
+        this.blobs.forEach(b => {
+            if (b.ride) return;
+            if (b.dim > 0) b.dim = Math.max(0, b.dim - (b.rekindle ? 0.03 : 0.0022) * dt);
+            if (!b.dim) b.rekindle = false;
+            if (b.glow > 0) b.glow = Math.max(0, b.glow - 0.012 * dt);
+            if (b.drift) {
+                b.x += b.drift.x * dt; b.y += b.drift.y * dt;
+                b.drift.x *= Math.pow(0.97, dt); b.drift.y *= Math.pow(0.97, dt);
+                if (Math.abs(b.drift.x) + Math.abs(b.drift.y) < 0.05) b.drift = null;
+            }
+        });
+
+        if (!waves || !waves.count() || this.reducedMotion()) return;
+
+        if (!this.nextRideAt) this.nextRideAt = now + 2500;
+        if (now > this.nextRideAt && !document.hidden) {
+            this.nextRideAt = now + 5000 + Math.random() * 6000;
+            if (this.blobs.filter(b => b.ride).length < 2) this.startRide(now, waves);
+        }
+
+        this.blobs.forEach(b => { if (b.ride) this.stepRide(b, now, dt, waves); });
+    }
+
+    reducedMotion() {
+        return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    }
+
+    startRide(now, waves) {
+        const w = window.innerWidth;
+        let pool = this.blobs.filter(b => !b.ride && b.opacity > 0.6 && b.targetOpacity > 0 &&
+            !(b.rideCooldown > now) && b.x > 80 && b.x < w - 80);
+        if (pool.length < 2) return;
+        // Avoid the same feeling twice in a row when there is a choice
+        const fresh = pool.filter(b => b.category !== this.lastRideCategory);
+        if (fresh.length) pool = fresh;
+        const blob = pool[Math.floor(Math.random() * pool.length)];
+
+        let line = 0, best = Infinity;
+        for (let i = 0; i < waves.count(); i++) {
+            const d = Math.abs(waves.y(i, blob.x) - blob.y);
+            if (d < best) { best = d; line = i; }
+        }
+        const dir = blob.x < w / 2 ? 1 : -1;
+        blob.ride = {
+            phase: 'board', t0: now, line, dir,
+            boardMs: 700 + Math.min(900, best * 2),
+            runMs: 3400 + Math.random() * 2200,
+            speed: 1.3 + (blob.energyLevel || 0.5) * 0.9,
+            sx: blob.x, sy: blob.y, trail: [], turned: false, hopped: false,
+            exit: this.rideExit(blob)
+        };
+        this.lastRideCategory = blob.category;
+    }
+
+    rideExit(blob) {
+        switch (blob.category) {
+            case 'sorrow': return 'burnout';
+            case 'hope': return 'lift';
+            case 'transformative': return 'lift';
+            case 'ambivalent': return Math.random() < 0.5 ? 'burnout' : 'lift';
+            default: return 'drift';
+        }
+    }
+
+    stepRide(blob, now, dt, waves) {
+        const ride = blob.ride;
+        const w = window.innerWidth;
+        const t = now - ride.t0;
+        const ease = k => 1 - Math.pow(1 - k, 3);
+
+        if (blob.targetOpacity === 0) { this.endRide(blob, now, 'drift'); return; }
+
+        if (ride.phase === 'board') {
+            const k = Math.min(1, t / ride.boardMs);
+            ride.sx += ride.dir * ride.speed * 0.4 * dt;
+            blob.x = ride.sx;
+            blob.y = ride.sy + (waves.y(ride.line, blob.x) - ride.sy) * ease(k);
+            if (k >= 1) { ride.phase = 'run'; ride.t0 = now; }
+            return;
+        }
+
+        if (ride.phase === 'run' || ride.phase === 'hop') {
+            const k = t / ride.runMs;
+            let speed = ride.speed;
+
+            // Mixed feelings turn back once, slowing into the turn
+            if (blob.category === 'ambivalent' && !ride.turned && k > 0.35) {
+                const turnK = (k - 0.35) / 0.12;
+                speed *= Math.abs(1 - 2 * Math.min(1, turnK));
+                if (turnK >= 0.5 && !ride.flipped) { ride.dir *= -1; ride.flipped = true; }
+                if (turnK >= 1) ride.turned = true;
+            }
+            // Reflective ones slow down before they leave
+            if (blob.category === 'reflective_neutral' && k > 0.6) speed *= Math.max(0.15, 1 - (k - 0.6) / 0.4);
+
+            blob.x += ride.dir * speed * dt;
+
+            // Growth hops over to the next line once
+            if (blob.category === 'transformative' && !ride.hopped && k > 0.4 && waves.count() > 1) {
+                ride.hopped = true;
+                this.freezeTrail(blob, waves, now);
+                ride.phase = 'hop';
+                ride.hopFrom = ride.line;
+                ride.line = (ride.line + 1 + Math.floor(Math.random() * (waves.count() - 1))) % waves.count();
+                ride.hopT0 = now;
+            }
+            if (ride.phase === 'hop') {
+                const hk = Math.min(1, (now - ride.hopT0) / 700);
+                const yA = waves.y(ride.hopFrom, blob.x), yB = waves.y(ride.line, blob.x);
+                blob.y = yA + (yB - yA) * ease(hk) - Math.sin(Math.PI * hk) * 42;
+                if (hk >= 1) ride.phase = 'run';
+            } else {
+                blob.y = waves.y(ride.line, blob.x);
+                ride.trail.push(blob.x);
+                if (ride.trail.length > 70) ride.trail.shift();
+            }
+
+            // Hope rekindles burned-out blobs it passes
+            if (blob.category === 'hope') {
+                this.blobs.forEach(o => {
+                    if (o !== blob && o.dim > 0.25 && !o.rekindle && Math.hypot(o.x - blob.x, o.y - blob.y) < 90) {
+                        o.rekindle = true;
+                        this.bursts.push({ x: o.x, y: o.y, t0: now, color: this.sentimentColors.hope, r0: o.size });
+                    }
+                });
+            }
+
+            const nearEdge = (ride.dir > 0 && blob.x > w - 70) || (ride.dir < 0 && blob.x < 70);
+            if (k >= 1 || nearEdge) this.leaveLine(blob, now, waves);
+            return;
+        }
+
+        if (ride.phase === 'leave') {
+            const k = Math.min(1, t / ride.leaveMs);
+            blob.x += ride.dir * ride.speed * 0.5 * (1 - k) * dt;
+            if (ride.exit === 'burnout') {
+                blob.y = ride.ly + ride.fall * k * k;
+                blob.dim = Math.min(1, k * 1.2);
+                if (Math.random() < 0.35 * dt) this.spawnEmber(blob);
+            } else if (ride.exit === 'lift') {
+                blob.y = ride.ly - 70 * ease(k);
+                blob.glow = 1 - k * 0.3;
+            } else {
+                blob.y = ride.ly + 24 * ease(k);
+            }
+            if (k >= 1) this.endRide(blob, now, ride.exit);
+        }
+    }
+
+    leaveLine(blob, now, waves) {
+        const ride = blob.ride;
+        this.freezeTrail(blob, waves, now);
+        ride.phase = 'leave';
+        ride.t0 = now;
+        ride.ly = blob.y;
+        ride.leaveMs = ride.exit === 'burnout' ? 1500 : ride.exit === 'lift' ? 900 : 1100;
+        ride.fall = Math.min(110, window.innerHeight - blob.y - 60);
+        if (ride.exit === 'lift') {
+            this.bursts.push({ x: blob.x, y: blob.y, t0: now, color: this.sentimentColors[blob.category], r0: blob.size });
+        }
+    }
+
+    endRide(blob, now, exit) {
+        const ride = blob.ride;
+        if (ride && ride.trail.length) this.freezeTrail(blob, window.EchoPulseWaves, now);
+        blob.ride = null;
+        blob.rideCooldown = now + 15000;
+        blob.velocity.x = 0; blob.velocity.y = 0;
+        const dir = ride ? ride.dir : 1;
+        blob.drift = exit === 'lift' ? { x: dir * 0.4, y: -0.6 }
+                   : exit === 'burnout' ? { x: dir * 0.2, y: 0.5 }
+                   : { x: dir * 0.3, y: 0.15 };
+    }
+
+    freezeTrail(blob, waves, now) {
+        const ride = blob.ride;
+        if (!waves || !ride || ride.trail.length < 2) return;
+        this.trails.push({
+            pts: ride.trail.map(x => ({ x, y: waves.y(ride.line, x) })),
+            color: this.sentimentColors[blob.category] || [1, 1, 1],
+            t0: now
+        });
+        ride.trail = [];
+    }
+
+    spawnEmber(blob) {
+        const a = Math.random() * Math.PI * 2;
+        this.embers.push({
+            x: blob.x + Math.cos(a) * blob.size * 0.6,
+            y: blob.y + Math.sin(a) * blob.size * 0.6,
+            vx: (Math.random() - 0.5) * 0.6,
+            vy: Math.random() * 0.4,
+            life: 1,
+            size: 1.5 + Math.random() * 2
+        });
+    }
+
+    drawTrails() {
+        if (!this.p5Instance || !this.trails) return;
+        const p = this.p5Instance;
+        const now = performance.now();
+        const waves = window.EchoPulseWaves;
+        p.push();
+        p.noFill();
+        p.strokeCap(p.ROUND);
+        p.strokeJoin(p.ROUND);
+
+        // Live trails: the part of the line a rider just ran over lights up
+        this.blobs.forEach(b => {
+            if (!b.ride || !waves || b.ride.trail.length < 2) return;
+            const c = this.sentimentColors[b.category] || [1, 1, 1];
+            this.strokeTrail(p, b.ride.trail.map(x => ({ x, y: waves.y(b.ride.line, x) })), c, 1);
+        });
+
+        // Trails left behind fade out
+        this.trails = this.trails.filter(tr => now - tr.t0 < 900);
+        this.trails.forEach(tr => this.strokeTrail(p, tr.pts, tr.color, 1 - (now - tr.t0) / 900));
+
+        // Rings from lifts and rekindles
+        this.bursts = this.bursts.filter(bu => now - bu.t0 < 1100);
+        this.bursts.forEach(bu => {
+            const k = (now - bu.t0) / 1100;
+            p.stroke(bu.color[0] * 255, bu.color[1] * 255, bu.color[2] * 255, (1 - k) * 200);
+            p.strokeWeight(1.5);
+            p.circle(bu.x, bu.y, bu.r0 * 2 + k * 70);
+        });
+        p.pop();
+    }
+
+    strokeTrail(p, pts, c, fade) {
+        const n = pts.length;
+        p.strokeWeight(2.5);
+        for (let i = 1; i < n; i++) {
+            const a = Math.pow(i / n, 1.4) * 255 * fade;
+            p.stroke(c[0] * 255, c[1] * 255, c[2] * 255, a);
+            p.line(pts[i - 1].x, pts[i - 1].y, pts[i].x, pts[i].y);
+        }
+    }
+
+    drawEmbers() {
+        if (!this.p5Instance || !this.embers) return;
+        const p = this.p5Instance;
+        p.push();
+        p.noStroke();
+        this.embers = this.embers.filter(e => e.life > 0);
+        this.embers.forEach(e => {
+            e.x += e.vx; e.y += e.vy; e.vy += 0.03; e.life -= 0.018;
+            p.fill(150, 132, 122, Math.max(0, e.life) * 200);
+            p.circle(e.x, e.y, e.size);
+        });
+        p.pop();
+    }
+
+    /**
+     * Stable noise seed per blob so its outline keeps its own character
+     */
+    blobSeed(blob) {
+        if (blob._seed === undefined) {
+            const key = String(blob.id ?? Math.random());
+            let h = 0;
+            for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) % 10000;
+            blob._seed = h / 10;
+        }
+        return blob._seed;
+    }
+
     /**
      * Update which blob is being hovered
      */
@@ -881,7 +1139,7 @@ class BlobEmotionVisualizer {
                 
                 if (ripple.isCanvasRipple) {
                     // Subtle canvas ripple - aquamarine color
-                    p.stroke(78, 205, 196, currentOpacity * 80);
+                    p.stroke(255, 214, 160, currentOpacity * 80);
                     p.strokeWeight(1);
                 } else {
                     // Regular blob interaction ripple - white
@@ -1079,9 +1337,6 @@ class BlobEmotionVisualizer {
      * Find blob at coordinates with enhanced detection
      */
     getBlobAt(x, y) {
-        console.log('🎯 Looking for blob at:', x, y);
-        console.log('🎯 Total blobs to check:', this.blobs.length);
-        
         // Find blob at coordinates (reverse order to get topmost)
         for (let i = this.blobs.length - 1; i >= 0; i--) {
             const blob = this.blobs[i];
@@ -1092,19 +1347,13 @@ class BlobEmotionVisualizer {
                 
                 // Use enhanced hit radius for better click detection (size * 3 for easier clicking)
                 const hitRadius = Math.max(blob.size * 3, 40); // Minimum 40px radius
-                
-                console.log(`🎯 Blob ${i}: pos(${blob.x.toFixed(1)}, ${blob.y.toFixed(1)}) size:${blob.size} distance:${distance.toFixed(1)} hitRadius:${hitRadius}`);
-                
+
                 if (distance <= hitRadius) {
-                    console.log('🎯 HIT! Found blob:', blob);
                     return blob;
                 }
-            } else {
-                console.log(`🎯 Blob ${i}: skipped (opacity: ${blob.opacity})`);
             }
         }
         
-        console.log('🎯 No blob found at coordinates');
         return null;
     }
     

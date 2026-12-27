@@ -25,10 +25,10 @@ class EmotionVisualizer {
         
         // Color theme - aquamarine palette
         this.colors = {
-            primary: 'rgba(102, 204, 179, 0.3)',    // #66ccb3
-            secondary: 'rgba(77, 153, 204, 0.2)',   // #4d99cc
-            accent: 'rgba(128, 179, 204, 0.2)',     // #80b3cc
-            background: 'rgba(10, 25, 35, 1)'       // Dark aquamarine
+            primary: 'rgba(255, 176, 102, 0.34)',   // amber
+            secondary: 'rgba(232, 128, 104, 0.26)', // terracotta
+            accent: 'rgba(244, 214, 170, 0.22)',    // sand
+            background: 'rgba(18, 14, 13, 1)'       // warm charcoal
         };
         
         console.log('🌊 Simple Emotion Visualizer initialized');
@@ -46,6 +46,7 @@ class EmotionVisualizer {
             this.container = container;
             this.createCanvas();
             this.initializeWaves();
+            this.exposeWaves();
             this.initializeParticles();
             this.startAnimation();
             
@@ -161,9 +162,9 @@ class EmotionVisualizer {
      */
     drawBackground() {
         const gradient = this.ctx.createLinearGradient(0, 0, 0, this.canvas.height);
-        gradient.addColorStop(0, 'rgba(10, 25, 35, 1)');
-        gradient.addColorStop(0.5, 'rgba(15, 30, 40, 1)');
-        gradient.addColorStop(1, 'rgba(20, 35, 45, 1)');
+        gradient.addColorStop(0, 'rgba(17, 13, 12, 1)');
+        gradient.addColorStop(0.5, 'rgba(22, 17, 15, 1)');
+        gradient.addColorStop(1, 'rgba(31, 22, 18, 1)');
         
         this.ctx.fillStyle = gradient;
         this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
@@ -176,11 +177,13 @@ class EmotionVisualizer {
         this.waves.forEach(wave => {
             this.ctx.beginPath();
             this.ctx.strokeStyle = wave.color;
-            this.ctx.lineWidth = 2;
-            
+            this.ctx.lineWidth = 1.5;
+            this.ctx.lineJoin = 'round';
+            this.ctx.lineCap = 'round';
+
+            const index = this.waves.indexOf(wave);
             for (let x = 0; x <= this.canvas.width; x += 5) {
-                const y = this.canvas.height / 2 + 
-                         Math.sin(x * wave.frequency + time * wave.speed + wave.offset) * wave.amplitude;
+                const y = this.waveY(index, x, time);
                 
                 if (x === 0) {
                     this.ctx.moveTo(x, y);
@@ -193,6 +196,31 @@ class EmotionVisualizer {
         });
     }
     
+    /**
+     * Height of one wave line at x. Main swell plus two smaller harmonics,
+     * so the line is organic rather than a perfect sine.
+     */
+    waveY(index, x, time) {
+        const wave = this.waves[index];
+        if (!wave || !this.canvas) return 0;
+        if (time === undefined) time = (Date.now() - this.startTime) / 1000;
+        const h = this.canvas.height;
+        const centre = h / 2 + (index - 1) * Math.min(90, h * 0.1);
+        const phase = x * wave.frequency + time * wave.speed + wave.offset;
+        return centre +
+            (Math.sin(phase) + 0.22 * Math.sin(phase * 2.7 + 1.3) + 0.12 * Math.sin(phase * 5.3 + time * 0.05)) * wave.amplitude;
+    }
+
+    /**
+     * Let other layers (the blobs) follow the lines
+     */
+    exposeWaves() {
+        window.EchoPulseWaves = {
+            count: () => this.waves.length,
+            y: (index, x) => this.waveY(index, x)
+        };
+    }
+
     /**
      * Draw floating particles
      */
@@ -214,7 +242,7 @@ class EmotionVisualizer {
             
             // Draw particle
             this.ctx.beginPath();
-            this.ctx.fillStyle = `rgba(102, 204, 179, ${pulseOpacity})`;
+            this.ctx.fillStyle = `rgba(255, 196, 140, ${pulseOpacity})`;
             this.ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
             this.ctx.fill();
         });
@@ -262,6 +290,7 @@ class EmotionVisualizer {
     destroy() {
         if (this.animationId) {
             cancelAnimationFrame(this.animationId);
+            if (window.EchoPulseWaves) delete window.EchoPulseWaves;
             this.animationId = null;
         }
         

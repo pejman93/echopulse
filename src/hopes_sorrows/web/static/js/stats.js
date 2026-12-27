@@ -303,18 +303,18 @@ class StatsDashboard {
                 datasets: [{
                     data: [0, 0, 0, 0, 0],
                     backgroundColor: [
-                        'rgba(255, 217, 61, 0.8)',   // Hope - warm yellow
-                        'rgba(107, 115, 255, 0.8)',  // Sorrow - soft blue
-                        'rgba(255, 149, 0, 0.8)',    // Transformative - orange
-                        'rgba(204, 139, 219, 0.8)',  // Ambivalent - muted rose
-                        'rgba(149, 165, 166, 0.8)'   // Reflective - gray
+                        'rgba(255, 201, 74, 0.8)',   // Hope - warm yellow
+                        'rgba(140, 127, 232, 0.8)',  // Sorrow - soft blue
+                        'rgba(255, 138, 61, 0.8)',    // Transformative - orange
+                        'rgba(229, 143, 168, 0.8)',  // Ambivalent - muted rose
+                        'rgba(181, 168, 152, 0.8)'   // Reflective - gray
                     ],
                     borderColor: [
-                        '#FFD93D',
-                        '#6B73FF',
-                        '#FF9500',
-                        '#CC8BDB',
-                        '#95A5A6'
+                        '#FFC94A',
+                        '#8C7FE8',
+                        '#FF8A3D',
+                        '#E58FA8',
+                        '#B5A898'
                     ],
                     borderWidth: 2
                 }]
@@ -804,13 +804,13 @@ class StatsDashboard {
      */
     getEmotionColor(emotion) {
         const colors = {
-            hope: '#FFD93D',
-            sorrow: '#6B73FF',
-            transformative: '#FF9500',
-            ambivalent: '#CC8BDB',
-            reflective_neutral: '#95A5A6'
+            hope: '#FFC94A',
+            sorrow: '#8C7FE8',
+            transformative: '#FF8A3D',
+            ambivalent: '#E58FA8',
+            reflective_neutral: '#B5A898'
         };
-        return colors[emotion] || '#95A5A6';
+        return colors[emotion] || '#B5A898';
     }
 
     /**

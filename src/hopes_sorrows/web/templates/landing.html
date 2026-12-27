@@ -11,21 +11,25 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
     <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
     <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
-    <link rel="icon" type="image/png" sizes="512x512" href="{{ url_for('static', filename='galaxy.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='favicon.png') }}">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
     <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='favicon-16x16.png') }}">
-    <link rel="apple-touch-icon" href="{{ url_for('static', filename='galaxy.png') }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
 </head>
 <body class="landing-page">
     <!-- Navigation -->
     <nav class="nav-bar">
         <div class="nav-container">
-            <a href="/" class="nav-logo">
+            <a href="/" class="nav-logo" aria-label="EchoPulse home">
+                {% include "_logo.html" %}
                 <span class="logo-text">EchoPulse</span>
             </a>
-            <div class="nav-links">
+            <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu">
+                <span></span><span></span>
+            </button>
+            <div class="nav-links" id="site-menu">
                 <a href="/" class="nav-link active">Home</a>
                 <a href="/info" class="nav-link">About</a>
                 <a href="/stats" class="nav-link">Statistics</a>
@@ -43,8 +47,8 @@
                     <br>get a chance to be seen and heard.
                 </h1>
                 <p class="hero-subtitle">
-                    Share your voice. Watch emotions bloom as organic, living forms.
-                    <br>Discover the beauty in human emotional contrast.
+                    Speak or write how you feel. Each reflection becomes a shape
+                    that joins everyone else's in one shared space.
                 </p>
                 <div class="hero-actions">
                     <a href="/app" class="btn btn-primary">
@@ -60,7 +64,14 @@
             <div class="hero-visual">
                 <div id="preview-animation"></div>
                 <div class="visual-description">
-                    <p>Each voice becomes a unique, living form</p>
+                    <div class="preview-legend" role="group" aria-label="Add a feeling to the preview">
+                        <button type="button" data-emotion="hope"><i></i>Hope</button>
+                        <button type="button" data-emotion="sorrow"><i></i>Sorrow</button>
+                        <button type="button" data-emotion="transformative"><i></i>Growth</button>
+                        <button type="button" data-emotion="ambivalent"><i></i>Mixed</button>
+                        <button type="button" data-emotion="reflective_neutral"><i></i>Reflective</button>
+                    </div>
+                    <p class="preview-hint">Each voice becomes a living form. Tap the space or a feeling to add one.</p>
                 </div>
             </div>
         </div>
@@ -78,18 +89,18 @@
                 </div>
                 <div class="feature-card">
                     <div class="feature-icon">{{ icon('wave', 34) }}</div>
-                    <h3>AI Analysis</h3>
-                    <p>Advanced sentiment analysis categorizes your emotions with nuanced understanding.</p>
+                    <h3>Read for Tone</h3>
+                    <p>Your words are read for tone and placed in one of five emotion groups.</p>
                 </div>
                 <div class="feature-card">
                     <div class="feature-icon">{{ icon('bloom', 34) }}</div>
-                    <h3>Visual Poetry</h3>
-                    <p>Your emotions transform into organic, flowing shapes that interact and evolve.</p>
+                    <h3>A Shape of Its Own</h3>
+                    <p>Each reflection becomes a shape whose colour, size and movement follow its feeling.</p>
                 </div>
                 <div class="feature-card">
                     <div class="feature-icon">{{ icon('stars', 34) }}</div>
-                    <h3>Collective Experience</h3>
-                    <p>Similar emotions gravitate toward each other, creating a living tapestry of human feeling.</p>
+                    <h3>A Shared Space</h3>
+                    <p>Similar feelings drift together, so you can see you are not alone in yours.</p>
                 </div>
             </div>
         </div>
@@ -98,8 +109,8 @@
     <!-- Call to Action -->
     <section class="cta">
         <div class="cta-container">
-            <h2 class="cta-title">Ready to add your voice to the symphony?</h2>
-            <p class="cta-subtitle">Join others in creating a beautiful visualization of human emotion</p>
+            <h2 class="cta-title">Ready to share how you feel?</h2>
+            <p class="cta-subtitle">It takes under a minute, and no account is needed.</p>
             <a href="/app" class="btn btn-large btn-primary">
                 Begin Recording
             </a>
@@ -138,5 +149,6 @@
     <!-- Scripts -->
     <script src="{{ url_for('static', filename='js/p5.min.js') }}"></script>
     <script src="{{ url_for('static', filename='js/landing-preview.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/site.js') }}"></script>
 </body>
 </html>
