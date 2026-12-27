@@ -1,22 +1,35 @@
+import threading
+
 from sqlalchemy import create_engine, func
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.orm import scoped_session, sessionmaker
 from .models import Base, RecordingSession, Speaker, Transcription, SentimentAnalysis, AnalyzerType
 from datetime import datetime
 from typing import Optional, Tuple
+
+# Recording and speaker numbers are "last one + 1". Only one thread at a time may
+# read the last number and save the next one, or two people get the same number.
+# Shared by all managers, because each voice upload creates its own.
+_numbering_lock = threading.Lock()
 
 class DatabaseManager:
 	"""Manager class for database operations with global speaker numbering"""
 		
 	def __init__(self, db_path="sqlite:///data/databases/sentiment_analysis.db"):
 		"""Initialize database connection"""
-		self.engine = create_engine(db_path)
+		# No connection limit: each thread uses at most one, and a limit below the
+		# number of server threads can leave two requests waiting for each other.
+		self.engine = create_engine(db_path, max_overflow=-1)
 		# Create tables if they don't exist
 		Base.metadata.create_all(self.engine)
-		Session = sessionmaker(bind=self.engine)
-		self.session = Session()
+		# Every thread gets its own session: a session must not be shared.
+		self.session = scoped_session(sessionmaker(bind=self.engine))
 
 	def create_recording_session(self, session_name: Optional[str] = None) -> RecordingSession:
 		"""Create a new recording session with auto-generated name if not provided"""
+		with _numbering_lock:
+			return self._create_recording_session(session_name)
+
+	def _create_recording_session(self, session_name: Optional[str]) -> RecordingSession:
 		if not session_name:
 			# Auto-generate session name: Recording-001, Recording-002, etc.
 			last_session = self.session.query(RecordingSession).order_by(RecordingSession.id.desc()).first()
@@ -43,6 +56,10 @@ class DatabaseManager:
 
 	def add_speaker(self, recording_session_id: int, assemblyai_speaker_id: str) -> Speaker:
 		"""Add a new speaker with global sequential numbering"""
+		with _numbering_lock:
+			return self._add_speaker(recording_session_id, assemblyai_speaker_id)
+
+	def _add_speaker(self, recording_session_id: int, assemblyai_speaker_id: str) -> Speaker:
 		# Generate global sequence number
 		global_sequence = self.get_next_global_speaker_number()
 		
@@ -183,5 +200,5 @@ class DatabaseManager:
 		return self.session.query(Speaker).filter_by(recording_session_id=session_id).all()
 
 	def close(self):
-		"""Close the database session"""
-		self.session.close() 
+		"""Close this thread's database session and undo anything unsaved"""
+		self.session.remove()

@@ -63,6 +63,11 @@ def create_app():
     app.db_manager = db_manager
     app.socketio = socketio
 
+    @app.teardown_appcontext
+    def close_database_session(_error=None):
+        """Start every request clean, even after one that failed."""
+        db_manager.close()
+
     @app.route('/')
     def landing():
         """Landing page introducing the project."""
