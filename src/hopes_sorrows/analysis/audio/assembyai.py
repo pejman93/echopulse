@@ -33,6 +33,10 @@ API = os.getenv("ASSEMBLYAI_API_KEY")
 
 console = Console()
 
+# Recordings are processed in the EU and not used to train AssemblyAI's models.
+# The privacy page says so: change both together.
+ASSEMBLYAI_EU_URL = "https://api.eu.assemblyai.com"
+
 class SpeakerManager:
 	"""Manages speaker identification with global sequential numbering"""
 
@@ -112,6 +116,7 @@ def analyze_audio(audio_file, use_llm=True, expected_speakers=None):
 		}
 
 	aai.settings.api_key = api_key
+	aai.settings.base_url = ASSEMBLYAI_EU_URL
 
 	# Initialize database manager with correct path
 	config = get_config()

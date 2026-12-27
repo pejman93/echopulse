@@ -52,6 +52,11 @@ class Config:
             'ENABLE_LLM': os.getenv('ENABLE_LLM', 'false').lower() == 'true',
             # Max calls per client per hour to endpoints that cost money (0 disables)
             'RATE_LIMIT_PER_HOUR': int(os.getenv('RATE_LIMIT_PER_HOUR', '20')),
+            # Contact details for the Impressum and privacy page. Set them on the
+            # host, not in the code: this repository is public.
+            'IMPRINT_NAME': os.getenv('IMPRINT_NAME', '').strip(),
+            'IMPRINT_ADDRESS': [part.strip() for part in os.getenv('IMPRINT_ADDRESS', '').split(',') if part.strip()],
+            'IMPRINT_EMAIL': os.getenv('IMPRINT_EMAIL', '').strip(),
             # Set when running behind a reverse proxy (e.g. Railway) so client IPs are correct
             'TRUST_PROXY': os.getenv('TRUST_PROXY', 'false').lower() == 'true',
             'MAX_UPLOAD_BYTES': int(os.getenv('MAX_UPLOAD_BYTES', str(25 * 1024 * 1024))),

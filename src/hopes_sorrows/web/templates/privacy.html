@@ -1,0 +1,57 @@
+{% extends "_legal_base.html" %}
+{% block title %}Privacy{% endblock %}
+{% block content %}
+<h1>Privacy</h1>
+<p class="legal-lead">What happens to the things you share here, in plain words.</p>
+
+<ul class="legal-card legal-summary">
+    <li><strong>Everyone can read what you share.</strong> Your words appear on this site for all visitors, without your name.</li>
+    <li><strong>Voice recordings go to AssemblyAI</strong>, a company that turns speech into text. Its servers for this are in the EU.</li>
+    <li><strong>No cookies, no ads, no tracking.</strong></li>
+    <li><strong>You can ask us to delete what you shared</strong> at any time.</li>
+</ul>
+<p>Please do not share names, addresses or anything else that shows who you or other people are.</p>
+
+<h2>Who is responsible</h2>
+{% include "_contact.html" %}
+
+<h2>When you write a reflection</h2>
+<p>We save your text, the time, a voice number (for example “Speaker 12”) and the emotion the site found in it. Your text, its emotion and the time are shown to all visitors.</p>
+
+<h2>When you record your voice</h2>
+<ol>
+    <li>Your browser sends the recording to our server.</li>
+    <li>Our server sends it to AssemblyAI's servers in the EU, which turn it into text.</li>
+    <li>Our server deletes its copy of the recording when this is done.</li>
+    <li>We save and show the text in the same way as a written reflection, together with its length and how sure the speech recognition was. We do not publish the recording.</li>
+</ol>
+<p>AssemblyAI says it deletes recordings within about 48 hours and texts after about 30 days. It says it does not use recordings sent to its EU servers to train its AI. AssemblyAI is a US company, so its support staff may in some cases access data from outside the EU. Read more in <a href="https://www.assemblyai.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">AssemblyAI's privacy policy</a>.</p>
+<p>If our voice service is not available, your browser's own speech recognition may be used instead. Your browser's maker may then process the recording.</p>
+{% if llm_enabled %}
+<p>The text may also be sent to OpenAI in the USA to find the emotion in it.</p>
+{% endif %}
+
+<h2>When you visit the site</h2>
+<p>The site runs on servers of Railway Corporation, USA. To deliver the pages and keep them safe, Railway processes technical data such as your IP address, the time and the page you open. Our server also keeps your IP address in its working memory when you share something, to limit how often one visitor can do so. It is not saved in our database.</p>
+<p>Our server's technical logs can contain short parts of recorded texts. These logs are deleted automatically, after 30 days at the latest.</p>
+
+<h2>Why we are allowed to do this</h2>
+<ul>
+    <li><strong>Your reflections and recordings:</strong> only with your explicit consent (Art. 6(1)(a) and Art. 9(2)(a) GDPR), because feelings can say something about your health. Your consent also covers cases where the companies named here process the data in the USA (Art. 49(1)(a) GDPR). Data protection there can be weaker than in the EU, and authorities may be able to access data.</li>
+    <li><strong>Technical data:</strong> our legitimate interest in a site that works and is safe (Art. 6(1)(f) GDPR).</li>
+</ul>
+<p>Sharing is always your choice. You can look at the site without sharing anything.</p>
+
+<h2>How long we keep it</h2>
+<p>We keep reflections until you ask us to delete them or the project ends.</p>
+
+<h2>Your rights</h2>
+<p>You can withdraw your consent at any time. What was done before that stays lawful. You can also ask to see, correct, delete, limit or receive your data, and object to the use of technical data.</p>
+<p>Write to the email address above. Because we do not know your name, please include the text of your reflection and roughly when you shared it, so we can find it.</p>
+<p>You can also complain to a data protection authority, for example the one where you live.</p>
+
+<h2>Age</h2>
+<p>Please share something only if you are at least 16 years old.</p>
+
+<p class="legal-date">Last updated: December 2026</p>
+{% endblock %}

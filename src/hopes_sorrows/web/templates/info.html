@@ -6,9 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>About - EchoPulse</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/fonts.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/legal.css') }}">
 
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
@@ -106,9 +105,9 @@
                         </div>
                         <div class="tech-card">
                             <div class="tech-icon">{{ icon('mic', 32) }}</div>
-                            <h3>Voice Pattern Analysis</h3>
+                            <h3>From Voice to Words</h3>
                             <p>
-                                The system analyzes not just words, but tone, pacing, and speech patterns to understand the full emotional context of your expression.
+                                Your recording is turned into text, and the system looks for emotion in the words you use. It does not analyze the sound of your voice.
                             </p>
                         </div>
                         <div class="tech-card">
@@ -332,6 +331,7 @@
                         PejLab
                     </a>
                 </div>
+                {% include "_legal_links.html" %}
             </div>
         </div>
     </footer>

@@ -83,6 +83,27 @@ def create_app():
         """Statistics page route"""
         return render_template('stats.html')
 
+    @app.context_processor
+    def legal_details():
+        return {
+            'imprint': {
+                'name': config.get('IMPRINT_NAME'),
+                'address': config.get('IMPRINT_ADDRESS'),
+                'email': config.get('IMPRINT_EMAIL'),
+            },
+            'llm_enabled': config.get('ENABLE_LLM'),
+        }
+
+    @app.route('/privacy')
+    def privacy():
+        """Privacy page route"""
+        return render_template('privacy.html')
+
+    @app.route('/impressum')
+    def impressum():
+        """Contact details required by German law"""
+        return render_template('impressum.html')
+
     @app.route('/app')
     def main_app():
         """Main application page route"""

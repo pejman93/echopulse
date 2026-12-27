@@ -124,7 +124,9 @@ automatically.
    survives redeploys.
 3. Under **Variables**, add `SECRET_KEY` (a long random string) and, for voice
    mode, `ASSEMBLYAI_API_KEY`. Optional: `OPENAI_API_KEY` with `ENABLE_LLM=true`,
-   and `RATE_LIMIT_PER_HOUR` (default 20).
+   and `RATE_LIMIT_PER_HOUR` (default 20). For the Impressum and privacy page,
+   add `IMPRINT_NAME`, `IMPRINT_ADDRESS` (commas start a new line) and
+   `IMPRINT_EMAIL`.
 4. Under **Settings → Networking**, add a custom domain such as
    `echopulse.example.com`, then create the CNAME record Railway shows at your
    DNS provider. Railway issues the HTTPS certificate.
@@ -143,7 +145,8 @@ A public deployment needs:
 2. Persistent storage for SQLite, or a managed database replacement.
 3. `SECRET_KEY` and any API keys configured as host-managed secrets.
 4. Upload-size and request-timeout settings suitable for audio processing.
-5. A privacy notice explaining that voice recordings are sent to AssemblyAI.
+5. The contact details above, and a privacy page (`/privacy`) that matches how
+   you run it: voice recordings are sent to AssemblyAI's EU servers.
    Browser speech recognition may also use the browser vendor's speech service.
 
 Do not describe EchoPulse as a clinical diagnostic system. It is an educational

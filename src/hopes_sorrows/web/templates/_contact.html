@@ -1,0 +1,9 @@
+{% if imprint.name and imprint.address and imprint.email %}
+<address class="legal-card">
+    <strong>{{ imprint.name }}</strong><br>
+    {% for line in imprint.address %}{{ line }}<br>{% endfor %}
+    Email: <a href="mailto:{{ imprint.email }}">{{ imprint.email }}</a>
+</address>
+{% else %}
+<p class="legal-card">The contact details are not set up yet.</p>
+{% endif %}

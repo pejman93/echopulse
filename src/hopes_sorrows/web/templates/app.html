@@ -6,9 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Experience - EchoPulse</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/fonts.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/legal.css') }}">
 
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
@@ -61,6 +60,15 @@
                     <div class="status-subtitle">Click to share your emotional journey</div>
                 </div>
 
+                <!-- Consent: checked by consent.js before anything is recorded or sent -->
+                <div id="consent-box" class="consent-box">
+                    <label>
+                        <input type="checkbox" id="consent-checkbox" autocomplete="off" aria-describedby="consent-hint">
+                        <span>I am at least 16. I agree that everyone can read what I share here, and that voice recordings are sent to AssemblyAI, a US company, on servers in the EU. <a href="/privacy" target="_blank">Privacy</a></span>
+                    </label>
+                    <p id="consent-hint" class="consent-hint" role="alert" hidden>Please tick this box first.</p>
+                </div>
+
                 <!-- Recording Controls -->
                 <div class="recording-controls">
                     <button id="record-button" class="record-btn" title="Start Recording">
@@ -96,6 +104,7 @@
                     <button id="text-demo-submit" class="text-demo-submit" type="submit">Create emotion blob</button>
                     <p id="analysis-mode-status" class="analysis-mode-status">Checking available analysis modes…</p>
                 </form>
+                {% include "_legal_links.html" %}
 
                 <!-- Processing Status -->
                 <div id="processing-status" class="processing-panel">
@@ -270,9 +279,10 @@
     </div>
 
     <!-- Scripts -->
+    <script src="{{ url_for('static', filename='js/consent.js') }}"></script>
     <script src="{{ url_for('static', filename='js/p5.min.js') }}"></script>
     <script src="{{ url_for('static', filename='js/anime.min.js') }}"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.js"></script>
+    <script src="{{ url_for('static', filename='js/socket.io.min.js') }}"></script>
     <script src="{{ url_for('static', filename='js/emotion-visualizer.js') }}"></script>
     <script src="{{ url_for('static', filename='js/blob-visualizer.js') }}"></script>
     <script src="{{ url_for('static', filename='js/app.js') }}"></script>
